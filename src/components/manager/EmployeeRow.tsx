@@ -14,7 +14,7 @@ type Props = {
 };
 
 const scoreTextClasses = {
-  brand: "text-brand",
+  brand: "text-brand-text",
   warn: "text-warn",
   danger: "text-danger",
 };

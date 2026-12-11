@@ -76,7 +76,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 scale: 0.96,
                 transition: { duration: 0.15 },
               }}
-              className="pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-lg border border-line bg-raised px-3.5 py-2.5 text-sm text-fg shadow-2xl shadow-black/50"
+              className="pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-fg shadow-float"
             >
               {toast.tone === "success" ? (
                 <CheckCircle2 className="size-4 shrink-0 text-brand" aria-hidden="true" />

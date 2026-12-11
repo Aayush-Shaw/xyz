@@ -20,7 +20,7 @@ export function GrowthPlanFocusItem({ area }: Props) {
   const badge = priorityBadge[area.priority];
 
   return (
-    <div className="space-y-2.5 rounded-md border border-line bg-raised/60 p-3">
+    <div className="space-y-2.5 rounded-md border border-line bg-raised p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium text-fg">{area.dimension}</span>
         <Badge variant={badge.variant}>{badge.label}</Badge>

@@ -14,11 +14,11 @@ Phases 0 to 8 are the interface with mock data. Phases 9 to 11 start only when t
 - [x] Create the folder structure from `ARCHITECTURE.md` only where files are needed
 - [x] Add `.env.example` (empty for now)
 
-Done when: the installed versions were reported to the user, the app builds, and it shows a blank dark page.
+Done when: the installed versions were reported to the user, the app builds, and it shows a blank themed page (originally dark).
 
 ## Phase 1: Design foundation
 
-- [x] Tokens in `globals.css` from `DESIGN.md`, `color-scheme: dark`, base body styles
+- [x] Tokens in `globals.css` from `DESIGN.md`, `color-scheme: dark`, base body styles (originally dark; expanded to light, dark, and system in the Design upgrade phase below)
 - [x] Keyframes: `fade-in`. Reduced motion rules.
 - [x] `src/lib/motion.ts` with the two springs
 - [x] `src/lib/months.ts`, `src/lib/scores.ts`, `src/lib/delay.ts`, `src/hooks/useLoad.ts`
@@ -90,6 +90,15 @@ Done when: all four features work end to end with stubs, and Sneha Rao's seeded 
 - [x] Re-read `RULES.md` "Never" list against the codebase
 
 Done when: the user signs off on the interface.
+
+## Design upgrade: light theme, fonts, texture
+
+- [x] Part 1: update the docs (`DESIGN.md`, `REQUIREMENTS.md`, `RULES.md`, `ARCHITECTURE.md`, `TASKS.md`, check `AGENTS.md` and `GEMINI.md`), verify contrast, and wait for user approval
+- [x] Part 2: CSS color variables for light (`:root`) and dark (`.dark`) themes, contrast-verified light palette, and removal of any hardcoded dark colors or shadows from components
+- [x] Part 3: load `Manrope` (headings) and `Inter` (body) via `next/font/google` with `display: "swap"` and map `font-heading` / `font-sans` in `@theme inline`
+- [x] Part 4: build theme logic (`theme.ts`, `ThemeProvider.tsx`), inline pre-paint script in `layout.tsx`, and `ThemeSwitch` menu (`Sun`, `Moon`, `Monitor`) in the header (and `/login`) with 44px mobile touch targets
+- [x] Part 5: build fixed `BackgroundTexture` component (subtle SVG grain + quiet corner radial glow) above Layer 0 `canvas` and behind content, respecting `prefers-reduced-motion`
+- [x] Part 6: verify every screen in both light and dark modes at 360px and desktop (`login`, `manager`, `ReviewForm` / `ReviewDetails`, `employee` timeline, AI cards, dialogs, sheets, toasts, and skeletons), then run `npx tsc --noEmit`, `npm run lint`, and `npm run build`
 
 ## Phase 9: Supabase (starts only when the user says so)
 

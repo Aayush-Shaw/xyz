@@ -1,6 +1,14 @@
+type Size = "sm" | "md";
+
 type Props = {
   name: string;
+  size?: Size;
   className?: string;
+};
+
+const sizeClasses: Record<Size, string> = {
+  sm: "size-8 text-xs md:size-7",
+  md: "size-9 text-xs",
 };
 
 function getInitials(name: string): string {
@@ -17,11 +25,11 @@ function getInitials(name: string): string {
   return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
 }
 
-export function Avatar({ name, className = "" }: Props) {
+export function Avatar({ name, size = "md", className = "" }: Props) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-raised text-xs font-medium text-muted ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full border border-line bg-subtle font-medium text-muted ${sizeClasses[size]} ${className}`}
     >
       {getInitials(name)}
     </span>

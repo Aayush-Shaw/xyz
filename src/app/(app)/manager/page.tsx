@@ -68,7 +68,7 @@ export default function ManagerPage() {
   return (
     <div className="space-y-6 pb-20 md:pb-16">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <h1 className="text-xl font-semibold tracking-tight text-fg">
+        <h1 className="font-heading text-xl font-semibold tracking-tight text-fg">
           Team reviews
         </h1>
         <MonthPicker
@@ -135,7 +135,7 @@ export default function ManagerPage() {
       <Button
         variant="secondary"
         onClick={() => setIsChatOpen(true)}
-        className="fixed bottom-5 right-4 z-30 rounded-full border-brand/30 bg-surface px-4 shadow-2xl shadow-black/50 hover:border-brand/60 md:bottom-6 md:right-6"
+        className="fixed bottom-5 right-4 z-30 rounded-full border-brand/30 bg-surface px-4 shadow-float hover:border-brand/60 md:bottom-6 md:right-6"
       >
         <Sparkles className="size-4 text-brand" aria-hidden="true" />
         <span>Ask</span>

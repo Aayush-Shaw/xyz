@@ -10,9 +10,9 @@ type Props = ComponentProps<"button"> & {
 };
 
 const variantClasses: Record<Variant, string> = {
-  primary: "border-brand/40 bg-brand-strong text-fg hover:border-brand/70",
+  primary: "border-brand/40 bg-brand-strong text-brand-fg hover:border-brand/70",
   secondary: "border-line-strong bg-raised text-fg hover:border-muted/50",
-  ghost: "border-transparent bg-transparent text-muted hover:bg-raised hover:text-fg",
+  ghost: "border-transparent bg-transparent text-muted hover:bg-subtle hover:text-fg",
 };
 
 export function Button({

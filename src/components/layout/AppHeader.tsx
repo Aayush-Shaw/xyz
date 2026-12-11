@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 
-import { LogOut, Users } from "lucide-react";
+import { Users } from "lucide-react";
 
+import { SettingsMenu } from "@/components/layout/SettingsMenu";
 import { Avatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 export function AppHeader() {
@@ -18,35 +18,35 @@ export function AppHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 h-14 border-b border-line bg-surface">
-      <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-3 px-4 md:px-6">
-        <div className="flex items-center gap-2.5">
-          <span className="flex size-8 items-center justify-center rounded-md border border-brand/40 bg-brand-strong">
-            <Users className="size-4 text-brand" aria-hidden="true" />
+    <header className="pointer-events-none sticky top-0 z-30 pt-3 md:pt-4">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 md:px-6">
+        <nav
+          aria-label="Brand"
+          className="pointer-events-auto inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface pl-2 pr-3.5 shadow-float md:h-10"
+        >
+          <span className="flex size-7 items-center justify-center rounded-full border border-brand/40 bg-brand-strong">
+            <Users className="size-3.5 text-brand-fg" aria-hidden="true" />
           </span>
-          <span className="text-sm font-semibold tracking-tight text-fg">
+          <span className="font-heading text-sm font-semibold tracking-tight text-fg whitespace-nowrap">
             XYZ Tech
           </span>
-        </div>
+        </nav>
 
-        {user ? (
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex items-center gap-2">
-              <Avatar name={user.name} />
-              <span className="hidden text-sm text-muted sm:inline">
+        <nav
+          aria-label="Account"
+          className="pointer-events-auto flex min-w-0 items-center gap-2"
+        >
+          {user ? (
+            <div className="flex h-11 min-w-0 items-center gap-2 rounded-full border border-line bg-surface pl-3 pr-1.5 shadow-float md:h-10">
+              <span className="min-w-0 truncate text-sm font-medium text-fg">
                 {user.name}
               </span>
+              <Avatar name={user.name} size="sm" />
             </div>
-            <Button
-              variant="ghost"
-              onClick={handleLogout}
-              className="px-2.5 text-muted"
-            >
-              <LogOut className="size-4" aria-hidden="true" />
-              <span>Log out</span>
-            </Button>
-          </div>
-        ) : null}
+          ) : null}
+
+          <SettingsMenu onLogout={handleLogout} />
+        </nav>
       </div>
     </header>
   );

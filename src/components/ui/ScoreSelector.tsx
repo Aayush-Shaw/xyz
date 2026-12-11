@@ -46,7 +46,7 @@ export function ScoreSelector({
               onClick={() => onChange(score)}
               className={`h-11 rounded-md border text-sm font-medium tabular-nums transition-[transform,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 disabled:pointer-events-none disabled:opacity-50 ${
                 isSelected
-                  ? "border-brand bg-brand-soft text-brand"
+                  ? "border-brand bg-brand-soft text-brand-text"
                   : "border-line-strong bg-raised text-muted hover:border-muted/50 hover:text-fg"
               }`}
             >

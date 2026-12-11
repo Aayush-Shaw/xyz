@@ -12,7 +12,7 @@ type Props = {
 };
 
 const toneTextClasses = {
-  brand: "text-brand",
+  brand: "text-brand-text",
   warn: "text-warn",
   danger: "text-danger",
 };
@@ -23,7 +23,7 @@ export function ReviewDetails({ review, onClose }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between rounded-lg border border-line bg-raised/50 px-3.5 py-3">
+      <div className="flex items-center justify-between rounded-lg border border-line bg-raised px-3.5 py-3">
         <div className="flex items-baseline gap-2">
           <span
             className={`text-2xl font-semibold tabular-nums ${toneTextClasses[tone]}`}

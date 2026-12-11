@@ -105,7 +105,7 @@ export function TrendSummaryCard({ employeeId, employeeName, reviews }: Props) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Sparkles className="size-4 text-brand" aria-hidden="true" />
-          <span className="text-sm font-medium text-fg">Performance trend</span>
+          <span className="font-heading text-sm font-medium text-fg">Performance trend</span>
           <Badge variant="brand">AI</Badge>
         </div>
         {cacheKey ? (
@@ -114,7 +114,7 @@ export function TrendSummaryCard({ employeeId, employeeName, reviews }: Props) {
             aria-label="Refresh summary"
             disabled={isLoading}
             onClick={handleRefresh}
-            className="inline-flex size-11 md:size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-raised hover:text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 disabled:pointer-events-none disabled:opacity-50"
+            className="inline-flex size-11 md:size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-subtle hover:text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 disabled:pointer-events-none disabled:opacity-50"
           >
             <RefreshCw
               className={`size-4 ${isLoading ? "animate-spin" : ""}`}

@@ -33,11 +33,14 @@ export default function AppAreaLayout({ children }: { children: ReactNode }) {
 
   if (!isAuthorized) {
     return (
-      <div aria-busy="true" className="flex min-h-dvh flex-col bg-canvas">
-        <div className="h-14 border-b border-line bg-surface">
-          <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-4 md:px-6">
-            <Skeleton className="h-6 w-28" />
-            <Skeleton className="size-9 rounded-full" />
+      <div aria-busy="true" className="flex min-h-dvh flex-col">
+        <div className="pt-3 md:pt-4">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 md:px-6">
+            <Skeleton className="h-11 w-32 rounded-full md:h-10" />
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-11 w-32 rounded-full md:h-10" />
+              <Skeleton className="size-11 rounded-full md:size-10" />
+            </div>
           </div>
         </div>
         <div className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-4 py-6 md:px-6">
@@ -50,7 +53,7 @@ export default function AppAreaLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas">
+    <div className="flex min-h-dvh flex-col">
       <AppHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-6">
         {children}

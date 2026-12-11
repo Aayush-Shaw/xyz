@@ -12,7 +12,7 @@ const fillClasses = {
 };
 
 const textClasses = {
-  brand: "text-brand",
+  brand: "text-brand-text",
   warn: "text-warn",
   danger: "text-danger",
 };
@@ -24,7 +24,7 @@ export function ScoreBar({ label, score }: Props) {
   return (
     <div className="grid grid-cols-[6rem_1fr_2rem] items-center gap-3">
       <span className="truncate text-sm text-muted">{label}</span>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-raised">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle">
         <div
           className={`h-full rounded-full transition-[width] duration-300 ease-out ${fillClasses[tone]}`}
           style={{ width: `${percent}%` }}

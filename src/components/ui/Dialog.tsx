@@ -37,7 +37,7 @@ export function Dialog({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px]"
+                className="fixed inset-0 z-40 bg-overlay backdrop-blur-[2px]"
               />
             </DialogPrimitive.Overlay>
 
@@ -66,11 +66,11 @@ export function Dialog({
                           transition: { duration: 0.2, ease: "easeIn" },
                         }
                   }
-                  className="pointer-events-auto max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl border border-b-0 border-line bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl shadow-black/50 focus-visible:outline-hidden md:max-h-[85dvh] md:max-w-lg md:rounded-xl md:border-b md:p-6"
+                  className="pointer-events-auto max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl border border-b-0 border-line bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-float focus-visible:outline-hidden md:max-h-[85dvh] md:max-w-lg md:rounded-xl md:border-b md:p-6"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <DialogPrimitive.Title className="text-base font-semibold tracking-tight text-fg">
+                      <DialogPrimitive.Title className="font-heading text-base font-semibold tracking-tight text-fg">
                         {title}
                       </DialogPrimitive.Title>
                       {description ? (
@@ -83,7 +83,7 @@ export function Dialog({
                       <button
                         type="button"
                         aria-label="Close"
-                        className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-raised hover:text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 md:size-9"
+                        className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-subtle hover:text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 md:size-9"
                       >
                         <X className="size-4" aria-hidden="true" />
                       </button>

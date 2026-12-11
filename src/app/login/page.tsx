@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { Users } from "lucide-react";
 
+import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -34,7 +35,7 @@ export default function LoginPage() {
     return (
       <main
         aria-busy="true"
-        className="flex min-h-dvh items-center justify-center bg-canvas px-4"
+        className="flex min-h-dvh items-center justify-center px-4"
       >
         <div className="w-full max-w-sm space-y-4">
           <Skeleton className="mx-auto h-10 w-10 rounded-lg" />
@@ -68,13 +69,17 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-8">
-      <div className="w-full max-w-sm animate-fade-in">
+    <main className="flex min-h-dvh flex-col px-4 py-4 md:px-6 md:py-6">
+      <div className="flex justify-end">
+        <ThemeSwitch />
+      </div>
+      <div className="flex flex-1 items-center justify-center py-4">
+        <div className="w-full max-w-sm animate-fade-in">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="mb-3 flex size-10 items-center justify-center rounded-lg border border-brand/40 bg-brand-strong">
-            <Users className="size-5 text-brand" aria-hidden="true" />
+            <Users className="size-5 text-brand-fg" aria-hidden="true" />
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-fg">
+          <h1 className="font-heading text-xl font-semibold tracking-tight text-fg">
             XYZ Tech
           </h1>
           <p className="mt-1 text-sm text-muted">Monthly check-ins</p>
@@ -135,7 +140,7 @@ export default function LoginPage() {
                   key={account.id}
                   type="button"
                   onClick={() => handleSelectDemo(account.username, account.password)}
-                  className="flex min-h-11 flex-col items-start justify-center rounded-md border border-line bg-raised px-3 py-2 text-left transition-colors hover:border-line-strong focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50"
+                  className="flex min-h-11 flex-col items-start justify-center rounded-md border border-line bg-subtle px-3 py-2 text-left transition-colors hover:border-line-strong focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50"
                 >
                   <span className="text-xs font-medium text-fg">
                     {account.name.split(" ")[0]}
@@ -146,6 +151,7 @@ export default function LoginPage() {
             </div>
           </div>
         </Card>
+        </div>
       </div>
     </main>
   );

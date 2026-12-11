@@ -8,15 +8,15 @@ Do "Step zero" from `AGENTS.md` first: run `npm ls next react react-dom tailwind
 - Tailwind: this project is on v4.3.3 with `@tailwindcss/turbopack`. `src/app/globals.css` starts with `@import "tailwindcss";`, tokens go in an `@theme` block, and there is no `tailwind.config` file and no PostCSS config. The Tailwind loader rule in `next.config.ts` must stay as it is. Only if the installed version were v3 would you extend `theme.colors` in `tailwind.config.ts` instead.
 - TypeScript: installed is 5.x. Keep the generated `tsconfig.json` and add only the two flags from `RULES.md` (`noUncheckedIndexedAccess`, `noFallthroughCasesInSwitch`). `strict` is already on.
 - Import alias: `@/*` points to `./src/*` (set in `tsconfig.json`). All imports from `src` use it, for example `import { Button } from "@/components/ui/Button"`. See `RULES.md`.
-- Fonts: use whatever `next/font` setup the project already has (Geist by default). Do not add another font.
+- Fonts: `Manrope` (headings, weights `500`, `600`, `700`, `--font-manrope` mapped to `font-heading`) and `Inter` (body and smaller text, weights `400`, `500`, `600`, `--font-inter` mapped to `font-sans`), loaded via `next/font/google` in `src/app/layout.tsx` with `display: "swap"`. No manual font files and no `<link>` tags.
 
 ## Folder structure
 
 ```
 src/
   app/
-    layout.tsx              root layout, font, providers
-    globals.css             tokens, keyframes, base styles
+    layout.tsx              root layout, Manrope & Inter fonts, inline theme init script, BackgroundTexture, providers
+    globals.css             light (:root) & dark (.dark) CSS variables, @theme inline tokens, keyframes, base styles
     page.tsx                redirects to /login or the user's dashboard
     login/
       page.tsx
@@ -42,7 +42,7 @@ src/
   components/
     ui/                     Button, Input, Select, Textarea, Badge, Avatar, Switch,
                             Skeleton, ScoreSelector, ScoreBar, Dialog, Toast, EmptyState
-    layout/                 AppHeader
+    layout/                 AppHeader, SettingsMenu, ThemeSwitch, BackgroundTexture
     manager/                EmployeeRow, EmployeeList, EmployeeListSkeleton,
                             MonthPicker, ReviewProgress, ReviewDialog, ReviewForm,
                             ReviewDetails, HrChatSheet
@@ -56,6 +56,9 @@ src/
     auth/
       AuthProvider.tsx      context: user, login, logout, isReady
       session.ts            read/write the session in localStorage
+    theme/
+      ThemeProvider.tsx     context: theme ("light" | "dark" | "system"), resolvedTheme, setTheme, live OS listener
+      theme.ts              ThemeMode type, localStorage helpers, inline pre-paint init script
     data/
       reviews.ts            async review functions (the only place that will change for Supabase)
       mockStore.ts          in-browser store used until Phase 9
@@ -130,6 +133,13 @@ export type GrowthPlan = {
 ```
 
 Passwords sit in the client because the brief allows hardcoded login. Mention this in the final documentation.
+
+## Theming, fonts, and background layer
+
+- **Theme state (`src/lib/theme/`):** `theme.ts` defines `ThemeMode` (`"light" | "dark" | "system"`), reads/writes `localStorage` key `xyz-tech-theme` (defaulting to `"system"`), and exports `THEME_INIT_SCRIPT` so `src/app/layout.tsx` injects a tiny inline `<script>` in `<head>` to set `.dark` and `color-scheme` on `<html>` before first paint (with `suppressHydrationWarning` on `<html>`). `ThemeProvider.tsx` manages live updates from `window.matchMedia("(prefers-color-scheme: dark)")` when mode is `"system"`. Theme state stays strictly in the client UI layer and never touches Supabase or AI code.
+- **Header & settings menu (`src/components/layout/AppHeader.tsx`, `SettingsMenu.tsx`, `ThemeSwitch.tsx`):** `AppHeader` renders two floating pill navbars: left brand pill (logo + `XYZ Tech`) and right pill pair (account holder name + `Avatar`, plus a circular `Settings` pill opening `SettingsMenu` with Theme Toggle and Log out). `ThemeSwitch` remains in the top-right corner of `/login` as a circular pill. All controls meet the 44px mobile touch target.
+- **Fonts (`src/app/layout.tsx` + `src/app/globals.css`):** `Manrope` and `Inter` are loaded via `next/font/google` (`display: "swap"`), attached to `<html>` via `--font-manrope` and `--font-inter`, and mapped in `@theme inline` as `--font-heading` and `--font-sans`.
+- **Background layer (`src/components/layout/BackgroundTexture.tsx`):** rendered once in `src/app/layout.tsx` at `fixed inset-0 z-0 pointer-events-none` above `body`'s flat `bg-canvas` (Layer 0) and behind page content (`relative z-10`). Page and layout wrappers stay transparent so the fixed SVG grain texture and corner radial glow remain visible behind cards, without ever painting onto cards, inputs, or dialogs.
 
 ## Routing and auth
 

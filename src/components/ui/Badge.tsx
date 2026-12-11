@@ -9,8 +9,8 @@ type Props = {
 };
 
 const variantClasses: Record<Variant, string> = {
-  brand: "border-transparent bg-brand-soft text-brand",
-  neutral: "border-line bg-raised text-muted",
+  brand: "border-transparent bg-brand-soft text-brand-text",
+  neutral: "border-line bg-subtle text-muted",
   warn: "border-warn/25 bg-warn/10 text-warn",
   danger: "border-danger/25 bg-danger/10 text-danger",
 };

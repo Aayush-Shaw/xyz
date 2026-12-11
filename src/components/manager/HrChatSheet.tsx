@@ -112,7 +112,7 @@ export function HrChatSheet({ open, onOpenChange, employees, month }: Props) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
-                className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px]"
+                className="fixed inset-0 z-40 bg-overlay backdrop-blur-[2px]"
               />
             </DialogPrimitive.Overlay>
 
@@ -126,12 +126,12 @@ export function HrChatSheet({ open, onOpenChange, employees, month }: Props) {
                       ? { x: "100%", transition: { duration: 0.2, ease: "easeIn" } }
                       : { y: "100%", transition: { duration: 0.2, ease: "easeIn" } }
                   }
-                  className="pointer-events-auto flex h-[85dvh] w-full flex-col rounded-t-2xl border border-b-0 border-line bg-surface shadow-2xl shadow-black/50 focus-visible:outline-hidden md:h-dvh md:max-w-md md:rounded-none md:rounded-l-xl md:border-b md:border-r-0"
+                  className="pointer-events-auto flex h-[85dvh] w-full flex-col rounded-t-2xl border border-b-0 border-line bg-surface shadow-float focus-visible:outline-hidden md:h-dvh md:max-w-md md:rounded-none md:rounded-l-xl md:border-b md:border-r-0"
                 >
                   <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 md:px-5">
                     <div className="flex items-center gap-2">
                       <Sparkles className="size-4 text-brand" aria-hidden="true" />
-                      <DialogPrimitive.Title className="text-base font-semibold tracking-tight text-fg">
+                      <DialogPrimitive.Title className="font-heading text-base font-semibold tracking-tight text-fg">
                         HR assistant
                       </DialogPrimitive.Title>
                       <Badge variant="brand">AI</Badge>
@@ -140,7 +140,7 @@ export function HrChatSheet({ open, onOpenChange, employees, month }: Props) {
                       <button
                         type="button"
                         aria-label="Close"
-                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-raised hover:text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 md:size-9"
+                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-subtle hover:text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 md:size-9"
                       >
                         <X className="size-4" aria-hidden="true" />
                       </button>

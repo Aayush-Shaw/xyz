@@ -35,7 +35,7 @@ export function ReviewProgress({
         aria-valuemin={0}
         aria-valuemax={totalCount}
         aria-label="Monthly review progress"
-        className="h-1.5 w-full overflow-hidden rounded-full bg-raised"
+        className="h-1.5 w-full overflow-hidden rounded-full bg-subtle"
       >
         <div
           className="h-full rounded-full bg-brand transition-[width] duration-300 ease-out"

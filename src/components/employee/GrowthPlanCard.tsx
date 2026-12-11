@@ -103,7 +103,7 @@ export function GrowthPlanCard({ employeeId, employeeName, reviews }: Props) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Target className="size-4 text-brand" aria-hidden="true" />
-          <span className="text-sm font-medium text-fg">
+          <span className="font-heading text-sm font-medium text-fg">
             Personal growth plan
           </span>
           <Badge variant="brand">AI</Badge>
@@ -114,7 +114,7 @@ export function GrowthPlanCard({ employeeId, employeeName, reviews }: Props) {
             aria-label="Refresh growth plan"
             disabled={isLoading}
             onClick={handleRefresh}
-            className="inline-flex size-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-raised hover:text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 disabled:pointer-events-none disabled:opacity-50 md:size-8"
+            className="inline-flex size-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-subtle hover:text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 disabled:pointer-events-none disabled:opacity-50 md:size-8"
           >
             <RefreshCw
               className={`size-4 ${isLoading ? "animate-spin" : ""}`}
@@ -159,7 +159,7 @@ export function GrowthPlanCard({ employeeId, employeeName, reviews }: Props) {
           ) : null}
 
           <div className="rounded-md border border-brand/20 bg-brand-soft px-3 py-2.5">
-            <p className="text-xs font-medium text-brand">Overall goal</p>
+            <p className="text-xs font-medium text-brand-text">Overall goal</p>
             <p className="mt-1 text-sm font-medium leading-snug text-fg">
               {plan.overallGoal}
             </p>
@@ -197,8 +197,8 @@ export function GrowthPlanCard({ employeeId, employeeName, reviews }: Props) {
           </div>
 
           <div className="rounded-md border border-line bg-raised p-3">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-brand">
-              <Compass className="size-3.5" aria-hidden="true" />
+            <div className="flex items-center gap-1.5 text-xs font-medium text-brand-text">
+              <Compass className="size-3.5 text-brand" aria-hidden="true" />
               <span>Start today</span>
             </div>
             <p className="mt-1 text-sm leading-relaxed text-fg">

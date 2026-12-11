@@ -32,7 +32,7 @@ export default function EmployeePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold tracking-tight text-fg">
+      <h1 className="font-heading text-xl font-semibold tracking-tight text-fg">
         Hi, {firstName}
       </h1>
 
@@ -74,7 +74,7 @@ export default function EmployeePage() {
           </aside>
 
           <section className="space-y-3 md:col-start-1 md:row-start-1">
-            <h2 className="text-sm font-medium text-fg">History</h2>
+            <h2 className="font-heading text-sm font-medium text-fg">History</h2>
             {reviews.length === 0 ? (
               <EmptyState
                 icon={ClipboardList}

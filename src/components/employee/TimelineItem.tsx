@@ -12,7 +12,7 @@ type Props = {
 };
 
 const toneTextClasses = {
-  brand: "text-brand",
+  brand: "text-brand-text",
   warn: "text-warn",
   danger: "text-danger",
 };

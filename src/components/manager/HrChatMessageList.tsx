@@ -82,7 +82,7 @@ export function HrChatMessageList({
           <div
             className={`animate-fade-in max-w-[85%] space-y-2 rounded-lg border px-3 py-2.5 text-sm leading-relaxed ${
               msg.role === "user"
-                ? "border-brand/40 bg-brand-strong text-fg"
+                ? "border-brand/40 bg-brand-strong text-brand-fg"
                 : "border-brand/20 bg-raised text-fg"
             }`}
           >

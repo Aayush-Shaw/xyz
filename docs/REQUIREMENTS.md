@@ -21,7 +21,7 @@
 | Topic | Decision |
 |---|---|
 | Company / product name | Company: XYZ Tech. Product name: XYZ Tech |
-| Theme | Dark only, Supabase look (see `DESIGN.md`) |
+| Theme | Light, dark, and system (system is the default), Supabase-inspired look (see `DESIGN.md`) |
 | Layout | Mobile first, then `md` and up |
 | Build order | Full interface with mock data first. Supabase after the interface is done. |
 | Mock team | 21 people: 1 manager and 20 employees |
@@ -73,7 +73,7 @@ Hardcoded in `src/data/users.ts`. Ids must stay fixed because the database will 
 - A2. After login, send the manager to `/manager` and an employee to `/employee`.
 - A3. The session survives a refresh (stored in the browser, see `ARCHITECTURE.md`).
 - A4. Visiting a page that belongs to the other role, or visiting while logged out, redirects to the right place.
-- A5. Log out button in the header.
+- A5. Split pill header with brand pill on the left and account + settings pills (`Theme` toggle for `Light`, `Dark`, `System`, and `Log out`) on the right.
 - A6. Login page lists the demo accounts. Tapping one fills the form.
 
 ### Manager dashboard (`/manager`)
@@ -124,7 +124,7 @@ For now these call local mock functions. Real API comes in Phase 10.
 
 ## Out of scope
 
-Real authentication, password hashing, row level security, editing or deleting reviews, email notifications, admin screens, multiple managers, exports, light theme. Mention the security items as "what I would do with more time" in the final documentation.
+Real authentication, password hashing, row level security, editing or deleting reviews, email notifications, admin screens, multiple managers, exports. Mention the security items as "what I would do with more time" in the final documentation.
 
 ## Mock data
 
