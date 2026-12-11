@@ -75,7 +75,7 @@ export default function LoginPage() {
             <Users className="size-5 text-brand" aria-hidden="true" />
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-fg">
-            XYZ People
+            XYZ Tech
           </h1>
           <p className="mt-1 text-sm text-muted">Monthly check-ins</p>
         </div>

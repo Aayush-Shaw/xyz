@@ -139,7 +139,7 @@ Passwords sit in the client because the brief allows hardcoded login. Mention th
   - no user: `router.replace("/login")`
   - user on the wrong role's page: redirect to their own dashboard
   - while not ready, render a full-page skeleton (never a flash of the wrong screen)
-- The session is `{ userId: number }` stored in `localStorage` under `xyz-people-session`. It is read in a `useEffect` on mount. `AuthProvider` exposes `user`, `isReady`, `login(username, password)` and `logout()`.
+- The session is `{ userId: number }` stored in `localStorage` under `xyz-tech-session`. It is read in a `useEffect` on mount. `AuthProvider` exposes `user`, `isReady`, `login(username, password)` and `logout()`.
 - `login` checks the hardcoded list synchronously. It does not use the 1 second loading delay.
 - Do not use Next.js middleware or proxy for this. A localStorage session cannot be read on the server.
 
@@ -159,7 +159,7 @@ Users are not async. `src/data/users.ts` exports `users`, `getEmployees()`, `get
 
 ### Mock store (until Phase 9)
 
-`mockStore.ts` keeps the reviews in a module variable. On first use it loads from `localStorage` key `xyz-people-mock-reviews`, and falls back to `seedReviews()` when empty. Every `createReview` writes back to `localStorage`, so reviews survive a refresh during development. Guard every access with `typeof window !== "undefined"`.
+`mockStore.ts` keeps the reviews in a module variable. On first use it loads from `localStorage` key `xyz-tech-mock-reviews`, and falls back to `seedReviews()` when empty. Every `createReview` writes back to `localStorage`, so reviews survive a refresh during development. Guard every access with `typeof window !== "undefined"`.
 
 ### Minimum loading time
 

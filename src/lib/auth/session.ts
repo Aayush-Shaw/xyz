@@ -1,4 +1,4 @@
-const SESSION_KEY = "xyz-people-session";
+const SESSION_KEY = "xyz-tech-session";
 
 export type SessionData = {
   userId: number;

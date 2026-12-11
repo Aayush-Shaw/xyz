@@ -25,7 +25,7 @@ export function AppHeader() {
             <Users className="size-4 text-brand" aria-hidden="true" />
           </span>
           <span className="text-sm font-semibold tracking-tight text-fg">
-            XYZ People
+            XYZ Tech
           </span>
         </div>
 

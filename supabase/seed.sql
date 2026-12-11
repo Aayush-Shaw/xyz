@@ -1,4 +1,4 @@
--- Seed demo reviews for XYZ People relative to the current month.
+-- Seed demo reviews for XYZ Tech relative to the current month.
 -- Assumes users with ids 1..21 already exist in public.users.
 
 truncate table reviews restart identity;

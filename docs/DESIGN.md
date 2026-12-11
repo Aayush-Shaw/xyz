@@ -80,7 +80,7 @@ Login:
 ```
 +----------------------------+
 |                            |
-|        [X] XYZ People      |
+|        [X] XYZ Tech        |
 |     Monthly check-ins      |
 |                            |
 |  Username                  |
@@ -101,7 +101,7 @@ Manager dashboard:
 
 ```
 +----------------------------+
-| [X] XYZ People      (RS) > |  header, 56px, sticky
+| [X] XYZ Tech        (RS) > |  header, 56px, sticky
 +----------------------------+
 | Team reviews               |
 | [ December 2026       v ]  |
@@ -150,7 +150,7 @@ Employee dashboard:
 
 ```
 +----------------------------+
-| [X] XYZ People      (PN) > |
+| [X] XYZ Tech        (PN) > |
 +----------------------------+
 | Hi, Priya                  |
 | +------------------------+ |

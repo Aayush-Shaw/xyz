@@ -2,7 +2,7 @@
 
 ## Product
 
-**XYZ People** is a small monthly performance check-in tool for **XYZ Tech**. One manager scores employees once a month on three dimensions and writes a comment. Each employee sees their own history as a timeline. AI features make the tool smarter, not just prettier.
+**XYZ Tech** is a small monthly performance check-in tool. One manager scores employees once a month on three dimensions and writes a comment. Each employee sees their own history as a timeline. AI features make the tool smarter, not just prettier.
 
 ## The original assignment (summary)
 
@@ -20,7 +20,7 @@
 
 | Topic | Decision |
 |---|---|
-| Company / product name | Company: XYZ Tech. Product name: XYZ People |
+| Company / product name | Company: XYZ Tech. Product name: XYZ Tech |
 | Theme | Dark only, Supabase look (see `DESIGN.md`) |
 | Layout | Mobile first, then `md` and up |
 | Build order | Full interface with mock data first. Supabase after the interface is done. |

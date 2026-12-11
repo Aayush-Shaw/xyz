@@ -1,6 +1,6 @@
-# XYZ People
+# XYZ Tech
 
-XYZ People is an internal monthly performance check-in application built for XYZ Tech as part of the Crystal Group assignment. Managers evaluate employees each month across key work dimensions and share written feedback, while employees review their score history and receive AI-assisted development guidance in one place.
+XYZ Tech is an internal monthly performance check-in application built as part of the Crystal Group assignment. Managers evaluate employees each month across key work dimensions and share written feedback, while employees review their score history and receive AI-assisted development guidance in one place.
 
 ## Key Features
 

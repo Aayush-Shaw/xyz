@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "XYZ People",
+  title: "XYZ Tech",
   description: "Monthly performance check-ins for XYZ Tech",
 };
 
