@@ -50,7 +50,7 @@ Score colors: 1 to 2 uses `danger`, 3 uses `warn`, 4 to 5 uses `brand` (for bars
 
 - **Layer 0:** flat `bg-canvas` on `<body>`. Page wrappers and layouts must stay transparent (never paint over `<body>` with `bg-canvas`) so the decorative layer remains visible.
 - **Layer 1 (`BackgroundTexture`):** a single small `fixed inset-0 z-0 pointer-events-none` component rendered in `src/app/layout.tsx`, sitting behind page content (`relative z-10`) and never scrolling.
-- **Texture:** a tactile inline SVG noise/grain pattern (`baseFrequency="0.38"`, `numOctaves="2"`) at ~7.5% opacity in dark mode and ~5% opacity in light mode so grain stays visible without muddying `#EFEFEC`.
+- **Texture:** a tactile inline SVG noise/grain pattern (`baseFrequency="0.38"`, `numOctaves="2"`, contrast-stretched with `feComponentTransfer`) at ~5% opacity in dark mode and ~9% opacity in light mode so grain stays clearly visible on `#EFEFEC` without muddying the surface.
 - **Side glows:** circular radial glows of `brand-glow` (`#3FCF8E` / `#3ECF8E`) centered vertically on the Y axis (`top-1/2`) on both the left and right viewport edges so only each half-circle is visible (`4–19%` opacity in light mode, `7–10%` in dark mode), slowly expanding and contracting via CSS keyframes (`glow-breathe`, 18s and 22s ease-in-out).
 - **Containment:** appears only on the page canvas, never on cards, inputs, dialogs, sheets, or toasts (their opaque `bg-surface`/`bg-raised` surfaces cover it cleanly).
 - **Motion:** zero animation on the grain texture itself; the slow corner glow animation runs via CSS keyframes and stops under `prefers-reduced-motion`.

@@ -22,6 +22,11 @@ export function BackgroundTexture() {
             stitchTiles="stitch"
           />
           <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncR type="linear" slope="2.4" intercept="-0.7" />
+            <feFuncG type="linear" slope="2.4" intercept="-0.7" />
+            <feFuncB type="linear" slope="2.4" intercept="-0.7" />
+          </feComponentTransfer>
         </filter>
         <rect width="100%" height="100%" filter="url(#xyz-bg-grain)" />
       </svg>
