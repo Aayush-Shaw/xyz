@@ -69,7 +69,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col px-4 py-4 md:px-6 md:py-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[1600px] flex-col px-4 py-4 md:px-6 md:py-6">
       <div className="flex justify-end">
         <ThemeSwitch />
       </div>

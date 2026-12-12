@@ -19,7 +19,7 @@ export function AppHeader() {
 
   return (
     <header className="pointer-events-none sticky top-0 z-30 pt-3 md:pt-4">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 md:px-6">
+      <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-4 md:px-6">
         <nav
           aria-label="Brand"
           className="pointer-events-auto inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface pl-2 pr-3.5 shadow-float md:h-10"

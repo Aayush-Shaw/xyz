@@ -73,7 +73,7 @@ Score colors: 1 to 2 uses `danger`, 3 uses `warn`, 4 to 5 uses `brand` (for bars
 - Surfaces are separated by background and a 1px `border-line`, not by shadows
 - No heavy shadows in light mode; only dialogs, sheets, toasts, and the floating Ask button use the theme-aware `shadow-float` token (`0 12px 30px -10px rgb(23 23 23 / 0.14)` in light, `0 25px 50px -12px rgb(0 0 0 / 0.50)` in dark)
 - No gradients on cards or buttons (the corner radial glow is restricted to the fixed page-background layer), no glass blur except a very light overlay blur behind dialogs
-- Spacing on a 4px grid. Page padding `px-4` on mobile, `md:px-6`. Content max width `max-w-5xl`, centered.
+- Spacing on a 4px grid. Page padding `px-4` on mobile, `md:px-6`. Content max width `max-w-[1600px]`, centered.
 
 ## Components
 
