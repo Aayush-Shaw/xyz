@@ -4,8 +4,12 @@ export function BackgroundTexture() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      <div className="bg-corner-glow bg-corner-glow-left absolute -left-48 -top-48 size-[440px] rounded-full md:-left-56 md:-top-56 md:size-[640px]" />
-      <div className="bg-corner-glow bg-corner-glow-right absolute -right-48 -top-48 size-[440px] rounded-full md:-right-56 md:-top-56 md:size-[640px]" />
+      <div className="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <div className="bg-corner-glow bg-corner-glow-left size-80 rounded-full md:size-160" />
+      </div>
+      <div className="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2">
+        <div className="bg-corner-glow bg-corner-glow-right size-80 rounded-full md:size-160" />
+      </div>
       <svg
         className="h-full w-full opacity-(--theme-grain-opacity)"
         xmlns="http://www.w3.org/2000/svg"
