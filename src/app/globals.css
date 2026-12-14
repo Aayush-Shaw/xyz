@@ -109,6 +109,10 @@
   h3 {
     font-family: var(--font-heading), sans-serif;
   }
+
+  input[type="password"]::-ms-reveal {
+    display: none;
+  }
 }
 
 @keyframes glow-breathe {

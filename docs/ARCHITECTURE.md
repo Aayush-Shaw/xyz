@@ -16,6 +16,7 @@ Do "Step zero" from `AGENTS.md` first: run `npm ls next react react-dom tailwind
 src/
   app/
     layout.tsx              root layout, Manrope & Inter fonts, inline theme init script, BackgroundTexture, providers
+    icon.svg                app favicon / title icon (folded emerald X mark)
     globals.css             light (:root) & dark (.dark) CSS variables, @theme inline tokens, keyframes, base styles
     page.tsx                redirects to /login or the user's dashboard
     login/
@@ -42,7 +43,7 @@ src/
   components/
     ui/                     Button, Input, Select, Textarea, Badge, Avatar, Switch,
                             Skeleton, ScoreSelector, ScoreBar, Dialog, Toast, EmptyState
-    layout/                 AppHeader, SettingsMenu, ThemeSwitch, BackgroundTexture
+    layout/                 AppHeader, BrandLogo, SettingsMenu, ThemeSwitch, BackgroundTexture
     manager/                EmployeeRow, EmployeeList, EmployeeListSkeleton,
                             MonthPicker, ReviewProgress, ReviewDialog, ReviewForm,
                             ReviewDetails, HrChatSheet

@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-import { Users } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { ThemeSwitch } from "@/components/layout/ThemeSwitch";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -23,6 +24,7 @@ export default function LoginPage() {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -38,8 +40,8 @@ export default function LoginPage() {
         className="flex min-h-dvh items-center justify-center px-4"
       >
         <div className="w-full max-w-sm space-y-4">
-          <Skeleton className="mx-auto h-10 w-10 rounded-lg" />
-          <Skeleton className="mx-auto h-6 w-32" />
+          <Skeleton className="mx-auto h-7 w-36 rounded-md" />
+          <Skeleton className="mx-auto h-4 w-28" />
           <Skeleton className="h-72 w-full rounded-lg" />
         </div>
       </main>
@@ -76,13 +78,13 @@ export default function LoginPage() {
       <div className="flex flex-1 items-center justify-center py-4">
         <div className="w-full max-w-sm animate-fade-in">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex size-10 items-center justify-center rounded-lg border border-brand/40 bg-brand-strong">
-            <Users className="size-5 text-brand-fg" aria-hidden="true" />
+          <div className="flex items-center justify-center gap-2.5">
+            <BrandLogo size="md" />
+            <h1 className="font-heading text-2xl font-semibold leading-none tracking-tight text-fg">
+              XYZ Tech
+            </h1>
           </div>
-          <h1 className="font-heading text-xl font-semibold tracking-tight text-fg">
-            XYZ Tech
-          </h1>
-          <p className="mt-1 text-sm text-muted">Monthly check-ins</p>
+          <p className="mt-2 text-sm text-muted">Monthly check-ins</p>
         </div>
 
         <Card className="p-5">
@@ -106,10 +108,25 @@ export default function LoginPage() {
             <Input
               label="Password"
               name="password"
-              type="password"
+              type={isPasswordVisible ? "text" : "password"}
               autoComplete="current-password"
               placeholder="Enter password"
               value={password}
+              rightElement={
+                <button
+                  type="button"
+                  onClick={() => setIsPasswordVisible((prev) => !prev)}
+                  aria-label={isPasswordVisible ? "Hide password" : "Show password"}
+                  aria-pressed={isPasswordVisible}
+                  className="absolute right-0 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-muted transition-colors hover:text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 md:size-10"
+                >
+                  {isPasswordVisible ? (
+                    <EyeOff className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="size-4" aria-hidden="true" />
+                  )}
+                </button>
+              }
               onChange={(event) => {
                 setPassword(event.target.value);
                 if (error) {

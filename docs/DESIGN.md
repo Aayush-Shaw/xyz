@@ -125,7 +125,7 @@ Login:
 +----------------------------+
 ```
 
-Centered card, the logo mark is a small `brand-strong` rounded square with a Lucide `Users` icon. Demo account chips fill the form when tapped.
+Centered card, the logo mark is the `BrandLogo` folded emerald X mark. Demo account chips fill the form when tapped.
 
 Manager dashboard:
 

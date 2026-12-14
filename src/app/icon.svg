@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <clipPath id="chevron-clip">
+      <path d="
+        M 225.94 262
+        L 363.18 262
+        A 72 72 0 0 1 414.09 283.09
+        L 500 369
+        L 585.91 283.09
+        A 72 72 0 0 1 636.82 262
+        L 774.06 262
+        A 24 24 0 0 1 791.03 302.97
+        L 639.09 454.91
+        A 72 72 0 0 1 588.18 476
+        L 411.82 476
+        A 72 72 0 0 1 360.91 454.91
+        L 208.97 302.97
+        A 24 24 0 0 1 225.94 262
+        Z
+      " />
+    </clipPath>
+
+    <linearGradient id="front-arm-grad" gradientUnits="userSpaceOnUse" x1="210" y1="268" x2="595" y2="473">
+      <stop offset="0%" stop-color="#3FCF8E" />
+      <stop offset="50%" stop-color="#29B87D" />
+      <stop offset="100%" stop-color="#1C8E61" />
+    </linearGradient>
+
+    <linearGradient id="back-arm-grad" gradientUnits="userSpaceOnUse" x1="795" y1="268" x2="505" y2="463">
+      <stop offset="0%" stop-color="#3ECF8E" />
+      <stop offset="55%" stop-color="#24A871" />
+      <stop offset="100%" stop-color="#13734D" />
+    </linearGradient>
+
+    <linearGradient id="fold-shadow-grad" gradientUnits="userSpaceOnUse" x1="552" y1="421" x2="667" y2="306">
+      <stop offset="0%" stop-color="#003B22" stop-opacity="0.78" />
+      <stop offset="18%" stop-color="#005230" stop-opacity="0.54" />
+      <stop offset="42%" stop-color="#006239" stop-opacity="0.24" />
+      <stop offset="72%" stop-color="#13734D" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#13734D" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1000" height="1000" rx="220" fill="#171717" />
+
+  <g transform="translate(500 500) scale(1.18) translate(-500 -500)">
+    <g clip-path="url(#chevron-clip)">
+      <rect x="190" y="253" width="620" height="235" fill="url(#back-arm-grad)" />
+      <polygon points="497,369 617,489 830,489 830,253 600,253" fill="url(#fold-shadow-grad)" />
+      <polygon points="180,253 384,253 619,488 180,488" fill="url(#front-arm-grad)" />
+    </g>
+
+    <g transform="rotate(180 500 500)">
+      <g clip-path="url(#chevron-clip)">
+        <rect x="190" y="253" width="620" height="235" fill="url(#back-arm-grad)" />
+        <polygon points="497,369 617,489 830,489 830,253 600,253" fill="url(#fold-shadow-grad)" />
+        <polygon points="180,253 384,253 619,488 180,488" fill="url(#front-arm-grad)" />
+      </g>
+    </g>
+  </g>
+</svg>
