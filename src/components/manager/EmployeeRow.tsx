@@ -4,19 +4,13 @@ import { ChevronRight } from "lucide-react";
 
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
-import { averageScore, scoreTone } from "@/lib/scores";
+import { averageScore, scoreTextClasses, scoreTone } from "@/lib/scores";
 import type { Review, User } from "@/types";
 
 type Props = {
   employee: User;
   review: Review | null;
   onSelect: (employee: User) => void;
-};
-
-const scoreTextClasses = {
-  brand: "text-brand-text",
-  warn: "text-warn",
-  danger: "text-danger",
 };
 
 export function EmployeeRow({ employee, review, onSelect }: Props) {
@@ -27,7 +21,7 @@ export function EmployeeRow({ employee, review, onSelect }: Props) {
     <button
       type="button"
       onClick={() => onSelect(employee)}
-      className="flex min-h-[62px] w-full items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-left transition-colors hover:border-line-strong hover:bg-raised focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50"
+      className="flex min-h-15.5 w-full items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-left transition-colors hover:border-line-strong hover:bg-raised focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50"
     >
       <div className="flex min-w-0 items-center gap-3">
         <Avatar name={employee.name} />
@@ -41,7 +35,7 @@ export function EmployeeRow({ employee, review, onSelect }: Props) {
           <>
             <Badge variant="brand">Reviewed</Badge>
             <span
-              className={`min-w-[2rem] text-right text-sm font-medium tabular-nums ${scoreTextClasses[tone]}`}
+              className={`min-w-8 text-right text-sm font-medium tabular-nums ${scoreTextClasses[tone]}`}
             >
               {average.toFixed(1)}
             </span>

@@ -5,14 +5,18 @@
 Do "Step zero" from `AGENTS.md` first: run `npm ls next react react-dom tailwindcss typescript` and follow what is installed, using the official docs for those versions. At the time of writing the latest releases were Next.js 16.5, Tailwind CSS v4.x and TypeScript 6.0, but the installed versions decide.
 
 - Next.js: App Router, `src/` directory, TypeScript. Use the current conventions for the installed version (async `params`, current file conventions, current config file format).
-- Tailwind: this project is on v4.3.3 with `@tailwindcss/turbopack`. `src/app/globals.css` starts with `@import "tailwindcss";`, tokens go in an `@theme` block, and there is no `tailwind.config` file and no PostCSS config. The Tailwind loader rule in `next.config.ts` must stay as it is. Only if the installed version were v3 would you extend `theme.colors` in `tailwind.config.ts` instead.
+- Tailwind: this project is on v4.3.3 with `@tailwindcss/turbopack`. `src/app/globals.css` starts with `@import "tailwindcss";`, tokens go in an `@theme` block, and there is no `tailwind.config` file and no PostCSS config. The Tailwind loader rule in `next.config.ts` must stay as it is.
 - TypeScript: installed is 5.x. Keep the generated `tsconfig.json` and add only the two flags from `RULES.md` (`noUncheckedIndexedAccess`, `noFallthroughCasesInSwitch`). `strict` is already on.
 - Import alias: `@/*` points to `./src/*` (set in `tsconfig.json`). All imports from `src` use it, for example `import { Button } from "@/components/ui/Button"`. See `RULES.md`.
-- Fonts: `Manrope` (headings, weights `500`, `600`, `700`, `--font-manrope` mapped to `font-heading`) and `Inter` (body and smaller text, weights `400`, `500`, `600`, `--font-inter` mapped to `font-sans`), loaded via `next/font/google` in `src/app/layout.tsx` with `display: "swap"`. No manual font files and no `<link>` tags.
+- Fonts: `Manrope` (headings, weights `500`, `600`, `700`, `--font-manrope` mapped to `font-heading`) and `Inter` (body and smaller text, weights `400`, `500`, `600`, `--font-sans` mapped to `font-sans`), loaded via `next/font/google` in `src/app/layout.tsx` with `display: "swap"`. No manual font files and no `<link>` tags.
 
 ## Folder structure
 
 ```
+scripts/
+  create-auth-users.ts      seeds Supabase Auth accounts using SUPABASE_SERVICE_ROLE_KEY
+supabase/
+  seed.sql                  demo monthly reviews relative to current_date
 src/
   app/
     layout.tsx              root layout, Manrope & Inter fonts, inline theme init script, BackgroundTexture, providers
@@ -42,47 +46,48 @@ src/
     not-found.tsx
   components/
     ui/                     Button, Input, Select, Textarea, Badge, Avatar, Switch,
-                            Skeleton, ScoreSelector, ScoreBar, Dialog, Toast, EmptyState
+                            Skeleton, ScoreSelector, ScoreBar, Dialog, Toast, EmptyState, Card
     layout/                 AppHeader, BrandLogo, SettingsMenu, ThemeSwitch, BackgroundTexture
     manager/                EmployeeRow, EmployeeList, EmployeeListSkeleton,
                             MonthPicker, ReviewProgress, ReviewDialog, ReviewForm,
-                            ReviewDetails, HrChatSheet
+                            ReviewDetails, ConsistencyWarning, FeedbackCoachPanel,
+                            HrChatSheet, HrChatMessageList
     employee/               SummaryCard, ReviewTimeline, TimelineItem,
                             TimelineSkeleton, TrendSummaryCard,
                             GrowthPlanCard, GrowthPlanFocusItem
   data/
-    users.ts                hardcoded users (the source of truth for login)
-    seedReviews.ts          builds mock reviews relative to today
+    users.ts                team roster (ids, names, usernames, roles; no passwords)
   lib/
     auth/
-      AuthProvider.tsx      context: user, login, logout, isReady
-      session.ts            read/write the session in localStorage
+      AuthProvider.tsx      context: user, login, logout, isReady (Supabase Auth)
     theme/
       ThemeProvider.tsx     context: theme ("light" | "dark" | "system"), resolvedTheme, setTheme, live OS listener
       theme.ts              ThemeMode type, localStorage helpers, inline pre-paint init script
+      themeOptions.ts       shared theme option icons and labels
     data/
-      reviews.ts            async review functions (the only place that will change for Supabase)
-      mockStore.ts          in-browser store used until Phase 9
+      reviews.ts            async Supabase review queries (RLS-enforced)
       errors.ts             DuplicateReviewError
     ai/
-      gemini.ts             server-only Gemini REST client
-      fetchAi.ts            client fetch helper
+      gemini.ts             server-only Gemini REST client, Bearer auth, rate limiter, payload helpers
+      fetchAi.ts            client fetch helper sending Supabase Bearer access_token
       trendSummary.ts
       growthPlan.ts
       feedbackCoach.ts
       consistencyCheck.ts
       hrAssistant.ts
+    supabase.ts             Supabase client singleton and Database type
     months.ts               month helpers
     delay.ts                MIN_LOADING_MS and withMinDelay
     motion.ts               shared spring settings
-    scores.ts               averageScore, scoreColor helpers
+    scores.ts               averageScore, scoreTone, scoreTextClasses helpers
   hooks/
     useLoad.ts
+    useCachedAi.ts
+    useDismiss.ts
+    useIsDesktop.ts
   types/
     index.ts
 ```
-
-Add files only when needed. Do not create empty folders or placeholder files.
 
 ## Types (`src/types/index.ts`)
 
@@ -95,7 +100,6 @@ export type User = {
   id: number;
   name: string;
   username: string;
-  password: string;
   role: Role;
 };
 
@@ -133,44 +137,37 @@ export type GrowthPlan = {
 };
 ```
 
-Passwords sit in the client because the brief allows hardcoded login. Mention this in the final documentation.
-
 ## Theming, fonts, and background layer
 
 - **Theme state (`src/lib/theme/`):** `theme.ts` defines `ThemeMode` (`"light" | "dark" | "system"`), reads/writes `localStorage` key `xyz-tech-theme` (defaulting to `"system"`), and exports `THEME_INIT_SCRIPT` so `src/app/layout.tsx` injects a tiny inline `<script>` in `<head>` to set `.dark` and `color-scheme` on `<html>` before first paint (with `suppressHydrationWarning` on `<html>`). `ThemeProvider.tsx` manages live updates from `window.matchMedia("(prefers-color-scheme: dark)")` when mode is `"system"`. Theme state stays strictly in the client UI layer and never touches Supabase or AI code.
-- **Header & settings menu (`src/components/layout/AppHeader.tsx`, `SettingsMenu.tsx`, `ThemeSwitch.tsx`):** `AppHeader` renders two floating pill navbars: left brand pill (logo + `XYZ Tech`) and right pill pair (account holder name + `Avatar`, plus a circular `Settings` pill opening `SettingsMenu` with Theme Toggle and Log out). `ThemeSwitch` remains in the top-right corner of `/login` as a circular pill. All controls meet the 44px mobile touch target.
+- **Header & settings menu (`src/components/layout/AppHeader.tsx`, `SettingsMenu.tsx`, `ThemeSwitch.tsx`):** `AppHeader` renders two floating pill navbars: left brand pill (`BrandLogo` + `XYZ Tech`) and right pill pair (account holder name + `Avatar`, plus a circular `Settings` pill opening `SettingsMenu` with Theme Toggle and Log out). `ThemeSwitch` remains in the top-right corner of `/login` as a circular pill. All controls meet the 44px mobile touch target.
 - **Fonts (`src/app/layout.tsx` + `src/app/globals.css`):** `Manrope` and `Inter` are loaded via `next/font/google` (`display: "swap"`), attached to `<html>` via `--font-manrope` and `--font-inter`, and mapped in `@theme inline` as `--font-heading` and `--font-sans`.
-- **Background layer (`src/components/layout/BackgroundTexture.tsx`):** rendered once in `src/app/layout.tsx` at `fixed inset-0 z-0 pointer-events-none` above `body`'s flat `bg-canvas` (Layer 0) and behind page content (`relative z-10`). Page and layout wrappers stay transparent so the fixed SVG grain texture and corner radial glow remain visible behind cards, without ever painting onto cards, inputs, or dialogs.
+- **Background layer (`src/components/layout/BackgroundTexture.tsx`):** rendered once in `src/app/layout.tsx` at `fixed inset-0 z-0 pointer-events-none` above `body`'s flat `bg-canvas` (Layer 0) and behind page content (`relative z-10`). `Card` uses a translucent glass surface (`bg-transparent backdrop-blur-xs`) so the background layer shows softly behind cards without painting onto inputs, dialogs, sheets, or toasts.
 
 ## Routing and auth
 
-- `/` reads the session and redirects: no session goes to `/login`, manager to `/manager`, employee to `/employee`.
-- `/login` redirects away if a session already exists.
+- `/` reads the Supabase Auth session and redirects: no session goes to `/login`, manager to `/manager`, employee to `/employee`.
+- `/login` signs in via `supabase.auth.signInWithPassword({ email, password })` and redirects away if a session already exists. Demo autofill chips are included only for Ravi and Priya as constants in `src/app/login/page.tsx`.
 - `(app)/layout.tsx` is a client component. It waits for `isReady`, then:
   - no user: `router.replace("/login")`
   - user on the wrong role's page: redirect to their own dashboard
   - while not ready, render a full-page skeleton (never a flash of the wrong screen)
-- The session is `{ userId: number }` stored in `localStorage` under `xyz-tech-session`. It is read in a `useEffect` on mount. `AuthProvider` exposes `user`, `isReady`, `login(username, password)` and `logout()`.
-- `login` checks the hardcoded list synchronously. It does not use the 1 second loading delay.
-- Do not use Next.js middleware or proxy for this. A localStorage session cannot be read on the server.
+- `AuthProvider` listens to `supabase.auth.onAuthStateChange`, initializes via `supabase.auth.getSession()`, and maps the authenticated email via `getUserByEmail(email)` in `src/data/users.ts`. `logout()` signs out of Supabase and clears cached AI results via `clearCachedAi()`.
+- AI API route handlers (`/api/ai/*`) do not trust client state: `fetchAi.ts` attaches `Authorization: Bearer <access_token>` and each route verifies the token with `supabase.auth.getUser(token)`, checks `app_metadata` and role/ownership rules, and enforces an in-memory per-user rate limit.
 
 ## Data layer
 
-Components call these functions and never touch the store. All of them are async.
+Components call these functions and never query Supabase directly. All of them are async and enforce Supabase RLS on the database side.
 
 ```ts
 // src/lib/data/reviews.ts
 getAllReviews(): Promise<Review[]>
 getReviewsForEmployee(employeeId: number): Promise<Review[]>   // newest first
 getReviewsForMonth(month: string): Promise<Review[]>
-createReview(input: NewReview): Promise<Review>                // throws DuplicateReviewError
+createReview(input: NewReview): Promise<Review>                // throws DuplicateReviewError on Postgres 23505
 ```
 
-Users are not async. `src/data/users.ts` exports `users`, `getEmployees()`, `getUserById(id)` and `findUser(username, password)`. Users stay hardcoded in code even after Supabase is connected. The database `users` table is seeded with the same ids so foreign keys work.
-
-### Mock store (until Phase 9)
-
-`mockStore.ts` keeps the reviews in a module variable. On first use it loads from `localStorage` key `xyz-tech-mock-reviews`, and falls back to `seedReviews()` when empty. Every `createReview` writes back to `localStorage`, so reviews survive a refresh during development. Guard every access with `typeof window !== "undefined"`.
+Team metadata is static in `src/data/users.ts`, exporting `users`, `getEmployees()`, `getUserById(id)`, `getUserEmail(username)`, and `getUserByEmail(email)` with no passwords.
 
 ### Minimum loading time
 
@@ -181,20 +178,14 @@ export const MIN_LOADING_MS = 1000;
 export async function withMinDelay<T>(work: Promise<T>, ms = MIN_LOADING_MS): Promise<T>
 ```
 
-It waits for both the real work and the timer, then returns the result. Every data function in `lib/data/reviews.ts` wraps its work in `withMinDelay`. This stays after Supabase is connected, on purpose, so the skeletons are visible. Say so in the README.
+It waits for both the real work and the timer, then returns the result. Every data function in `src/lib/data/reviews.ts` wraps its work in `withMinDelay` so skeleton loading states stay visible.
 
-### `useLoad` hook
+### Hooks
 
-```ts
-function useLoad<T>(load: () => Promise<T>): {
-  data: T | null;
-  isLoading: boolean;
-  error: string | null;
-  reload: () => void;
-}
-```
-
-Callers pass a function wrapped in `useCallback` so the dependency is stable. The hook sets `isLoading` on start, stores data or an error message, and ignores results from stale calls (use a cancelled flag in the effect cleanup). This is the only data-fetching hook in the project.
+- `useLoad<T>(load)` (`src/hooks/useLoad.ts`): async loader with cancellation and `reload()`.
+- `useCachedAi<T>(cache, cacheKey, load)` (`src/hooks/useCachedAi.ts`): in-memory AI response caching cleared on sign-out.
+- `useDismiss(...)` (`src/hooks/useDismiss.ts`): outside-pointerdown and Escape dismissal for header popovers.
+- `useIsDesktop()` (`src/hooks/useIsDesktop.ts`): matches `(min-width: 768px)` via `useSyncExternalStore`.
 
 ## Month helpers (`src/lib/months.ts`)
 
@@ -206,16 +197,16 @@ Callers pass a function wrapped in `useCallback` so the dependency is stable. Th
 ## Score helpers (`src/lib/scores.ts`)
 
 - `averageScore(review: Review): number` returns the mean of the three scores rounded to one decimal
-- `scoreTone(score: number): "danger" | "warn" | "brand"` returns danger for below 3, warn for 3 up to below 4, brand for 4 and above (used for both whole scores and averages)
+- `scoreTone(score: number): "danger" | "warn" | "brand"` returns danger for below 3, warn for 3 up to below 4, brand for 4 and above
+- `scoreTextClasses` maps each `ScoreTone` to its semantic Tailwind text color class
 
 ## State flow for the manager dashboard
 
 `ManagerPage` owns `selectedMonth`, `showPendingOnly` and the selected employee. It loads employees (sync) and reviews for the month (`useLoad`). The review status per employee is derived during render from the loaded reviews. After `createReview` succeeds, call `reload()` and show a toast. Do not copy reviews into separate state.
 
-## Swapping to Supabase (Phase 9)
+## Environment and known limitations
 
-Only `src/lib/data/reviews.ts` and `mockStore.ts` change (the store is deleted). Components, types, hooks and tests of behavior stay the same. See `DATABASE.md`.
-
-## Environment
-
-`.env.local` is git-ignored. `.env.example` is committed with empty values for each variable that exists. Variables are added only when Phase 9 and Phase 10 start.
+- `.env.local` is git-ignored. `.env.example` lists `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, and `GEMINI_MODEL` with empty values.
+- **Known limitations:**
+  - `/api/ai/*` per-user rate limiting is in-memory and resets on serverless cold starts / per instance.
+  - No Content-Security-Policy (CSP) header is configured because `src/app/layout.tsx` uses a static inline `<script>` (`THEME_INIT_SCRIPT`) in `<head>`.

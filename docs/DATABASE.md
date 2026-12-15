@@ -1,66 +1,18 @@
-# Database (reference until Phase 9)
+# Database (Supabase Postgres & Auth)
 
-Do not connect to Supabase before the user starts Phase 9. This file exists so the types and the mock data match the real schema.
+The app uses Supabase Postgres for `users` and `reviews`, Supabase Auth for email/password login (`<username>@xyztech.com`), and Row Level Security (RLS) so employees can read only their own reviews and only managers can read all reviews or insert new reviews.
 
-## Schema
+## Schema and RLS model
 
-Run this in the Supabase SQL Editor. It is safe to re-run on a fresh project. It drops the two tables first, so existing rows are lost.
+The live Supabase project stores:
 
-```sql
-drop table if exists reviews;
-drop table if exists users;
-
-create table users (
-  id serial primary key,
-  name text not null,
-  username text unique not null,
-  password text not null,
-  role text not null check (role in ('manager', 'employee'))
-);
-
-create table reviews (
-  id serial primary key,
-  employee_id int not null references users(id),
-  manager_id int not null references users(id),
-  review_month date not null,
-  output_quality smallint not null check (output_quality between 1 and 5),
-  attendance smallint not null check (attendance between 1 and 5),
-  teamwork smallint not null check (teamwork between 1 and 5),
-  comment text not null,
-  created_at timestamptz default now(),
-  updated_at timestamptz default now(),
-  unique (employee_id, review_month)
-);
-
-insert into users (name, username, password, role) values
-  ('Ravi Sharma', 'ravi', 'manager123', 'manager'),
-  ('Priya Nair', 'priya', 'emp123', 'employee'),
-  ('Amit Verma', 'amit', 'emp123', 'employee'),
-  ('Sneha Rao', 'sneha', 'emp123', 'employee'),
-  ('Karan Mehta', 'karan', 'emp123', 'employee'),
-  ('Divya Iyer', 'divya', 'emp123', 'employee'),
-  ('Rohan Gupta', 'rohan', 'emp123', 'employee'),
-  ('Ananya Das', 'ananya', 'emp123', 'employee'),
-  ('Vikram Singh', 'vikram', 'emp123', 'employee'),
-  ('Meera Joshi', 'meera', 'emp123', 'employee'),
-  ('Arjun Reddy', 'arjun', 'emp123', 'employee'),
-  ('Pooja Patel', 'pooja', 'emp123', 'employee'),
-  ('Nikhil Bansal', 'nikhil', 'emp123', 'employee'),
-  ('Kavya Menon', 'kavya', 'emp123', 'employee'),
-  ('Saurabh Kulkarni', 'saurabh', 'emp123', 'employee'),
-  ('Ishita Banerjee', 'ishita', 'emp123', 'employee'),
-  ('Harsh Agarwal', 'harsh', 'emp123', 'employee'),
-  ('Neha Kapoor', 'neha', 'emp123', 'employee'),
-  ('Aditya Chauhan', 'aditya', 'emp123', 'employee'),
-  ('Tanvi Deshmukh', 'tanvi', 'emp123', 'employee'),
-  ('Siddharth Malhotra', 'siddharth', 'emp123', 'employee');
-
-grant usage on schema public to anon, authenticated;
-grant all on all tables in schema public to anon, authenticated;
-grant all on all sequences in schema public to anon, authenticated;
-```
-
-The insert order gives ids 1 to 21 (1 manager and 20 employees), which must match `src/data/users.ts` exactly.
+- `public.users`: `id`, `name`, `username`, `role` (`'manager' | 'employee'`) — **no `password` column** (passwords live exclusively in Supabase Auth).
+- `public.reviews`: `id`, `employee_id` (`references users(id)`), `manager_id` (`references users(id)`), `review_month` (`date`), `output_quality` (`smallint 1..5`), `attendance` (`smallint 1..5`), `teamwork` (`smallint 1..5`), `comment` (`text`), `created_at` (`timestamptz`), `updated_at` (`timestamptz`), `unique (employee_id, review_month)`.
+- **Row Level Security:** enabled on both `public.users` and `public.reviews`.
+- **Role permissions:** `anon` has no table access (`REVOKE ALL` from `anon`). `authenticated` access is gated by RLS policies:
+  - `is_manager()` checks the server-controlled JWT claim (`app_metadata.role = 'manager'`), not user-editable `user_metadata`, with an explicit safe `search_path`.
+  - Employees can `SELECT` only `reviews` rows matching their own `app_metadata.user_id`.
+  - Managers can `SELECT` all `reviews` and `INSERT` new `reviews`. No `UPDATE` or `DELETE` policies are enabled.
 
 ## Column to field mapping
 
@@ -77,19 +29,14 @@ The insert order gives ids 1 to 21 (1 manager and 20 employees), which must matc
 | `created_at` | `createdAt` |
 | `updated_at` | not used (no editing in this version) |
 
-Keep the snake_case to camelCase conversion in one small function inside `src/lib/data/reviews.ts`.
+Snake_case to camelCase conversion lives in `toReview` inside `src/lib/data/reviews.ts`, and Postgres unique violation `23505` maps to `DuplicateReviewError`. Every query stays wrapped in `withMinDelay` (`1000ms` minimum loading time).
 
-## Phase 9: switching from mock to Supabase
+## Seeding and Auth user provisioning
 
-1. Ask the user for the project URL and the public API key from the Supabase dashboard (check the dashboard for the current key name). Put them in `.env.local` and list the variable names in `.env.example`.
-2. Install `@supabase/supabase-js` (ask the user first, it is outside the allowed list until Phase 9). Check the current Supabase docs for the installed Next.js version before writing the client, and do not use outdated helper packages or patterns. Create one client file at `src/lib/supabase.ts`.
-3. Rewrite the four functions in `src/lib/data/reviews.ts` to query Supabase. Signatures stay identical.
-4. A unique violation (Postgres code `23505`) must be turned into `DuplicateReviewError`.
-5. Keep `withMinDelay` around every call. The 1 second minimum loading time stays.
-6. Delete `mockStore.ts` and `seedReviews.ts` only after the user has seeded real data. Provide a seed SQL for the demo reviews if the user wants one.
-7. Users stay hardcoded in code. The `users` table exists for foreign keys and for readability in the dashboard.
-8. Test: submit a review as the manager, log in as that employee and see it, try to submit a duplicate and see the friendly message.
+- **Demo reviews:** `supabase/seed.sql` seeds monthly check-in history relative to `current_date` (runnable in the Supabase SQL Editor; assumes `public.users` IDs `1..21` exist).
+- **Supabase Auth accounts:** `scripts/create-auth-users.ts` uses `SUPABASE_SERVICE_ROLE_KEY` (server/CLI only, never exposed to client code) to provision `@xyztech.com` Auth users with `app_metadata: { user_id, role, username }`. It reads initial passwords from `SEED_PASSWORD_<USERNAME>` / `DEMO_MANAGER_PASSWORD` / `DEMO_EMPLOYEE_PASSWORD` or generates cryptographically random passwords if unset.
 
-## Security notes for the final documentation
+## Known limitations
 
-Row level security is off and the public key can read and write both tables. Passwords are plain text and the login is client-side. These are accepted because the assignment allows hardcoded login. With more time: Supabase Auth, hashed credentials, row level security so employees can only read their own rows and only managers can insert, and a server-side check on the AI route handlers.
+- **Schema DDL management:** DDL, `is_manager()`, and RLS policies were configured directly in the Supabase SQL Editor and are not stored as versioned migration files inside `supabase/`.
+- **Rate limiting and CSP:** `/api/ai/*` uses an in-memory per-user rate limit (resets on serverless cold starts), and no CSP header is set due to the static inline pre-paint theme script in `src/app/layout.tsx`.

@@ -4,7 +4,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useSyncExternalStore,
@@ -95,10 +94,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   // Re-apply on commit (also restores .dark after React Strict Mode dev remounts).
   useLayoutEffect(() => {
-    applyThemeToDocument(theme);
-  }, [theme]);
-
-  useEffect(() => {
     applyThemeToDocument(theme);
   }, [theme]);
 

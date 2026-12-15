@@ -3,18 +3,12 @@
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ScoreBar } from "@/components/ui/ScoreBar";
-import { averageScore, scoreTone } from "@/lib/scores";
+import { averageScore, scoreTextClasses, scoreTone } from "@/lib/scores";
 import type { Review } from "@/types";
 
 type Props = {
   review: Review;
   onClose: () => void;
-};
-
-const toneTextClasses = {
-  brand: "text-brand-text",
-  warn: "text-warn",
-  danger: "text-danger",
 };
 
 export function ReviewDetails({ review, onClose }: Props) {
@@ -26,7 +20,7 @@ export function ReviewDetails({ review, onClose }: Props) {
       <div className="flex items-center justify-between rounded-lg border border-line bg-raised px-3.5 py-3">
         <div className="flex items-baseline gap-2">
           <span
-            className={`text-2xl font-semibold tabular-nums ${toneTextClasses[tone]}`}
+            className={`text-2xl font-semibold tabular-nums ${scoreTextClasses[tone]}`}
           >
             {average.toFixed(1)}
           </span>
@@ -43,7 +37,7 @@ export function ReviewDetails({ review, onClose }: Props) {
 
       <div className="space-y-1.5">
         <p className="text-sm font-medium text-fg">Comment</p>
-        <p className="rounded-md border border-line bg-raised p-3 text-sm leading-relaxed text-fg">
+        <p className="wrap-break-word rounded-md border border-line bg-raised p-3 text-sm leading-relaxed text-fg">
           {review.comment}
         </p>
       </div>

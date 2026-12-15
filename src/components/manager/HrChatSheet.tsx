@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -17,7 +17,7 @@ import { askHrAssistant } from "@/lib/ai/hrAssistant";
 import { getAllReviews } from "@/lib/data/reviews";
 import { formatMonth } from "@/lib/months";
 import { soft } from "@/lib/motion";
-import type { User } from "@/types";
+import type { Review, User } from "@/types";
 
 type Props = {
   open: boolean;
@@ -35,7 +35,10 @@ const SUGGESTIONS = [
 export function HrChatSheet({ open, onOpenChange, employees, month }: Props) {
   const isDesktop = useIsDesktop();
 
-  const loadAll = useCallback(() => getAllReviews(), []);
+  const loadAll = useCallback(
+    () => (open ? getAllReviews() : Promise.resolve<Review[] | null>(null)),
+    [open],
+  );
   const {
     data: allReviews,
     isLoading: isContextLoading,
@@ -48,22 +51,20 @@ export function HrChatSheet({ open, onOpenChange, employees, month }: Props) {
   const [isReplying, setIsReplying] = useState(false);
   const nextIdRef = useRef(0);
 
-  useEffect(() => {
-    if (open) {
-      reload();
-    }
-  }, [open, reload]);
-
-  async function submitQuestion(rawQuestion: string) {
+  async function submitQuestion(rawQuestion: string, retryMessageId?: number) {
     const question = rawQuestion.trim();
     if (!question || isReplying || !allReviews) {
       return;
     }
 
-    nextIdRef.current += 1;
-    const userMsg: ChatMessage = { id: nextIdRef.current, role: "user", text: question };
-    setMessages((prev) => [...prev, userMsg]);
-    setInput("");
+    if (retryMessageId !== undefined) {
+      setMessages((prev) => prev.filter((msg) => msg.id !== retryMessageId));
+    } else {
+      nextIdRef.current += 1;
+      const userMsg: ChatMessage = { id: nextIdRef.current, role: "user", text: question };
+      setMessages((prev) => [...prev, userMsg]);
+      setInput("");
+    }
     setIsReplying(true);
 
     try {
@@ -158,7 +159,7 @@ export function HrChatSheet({ open, onOpenChange, employees, month }: Props) {
                     contextError={contextError}
                     isReplying={isReplying}
                     onRetryContext={reload}
-                    onRetryQuestion={(q) => void submitQuestion(q)}
+                    onRetryQuestion={(q, id) => void submitQuestion(q, id)}
                   />
 
                   <div className="space-y-2.5 border-t border-line px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-5">

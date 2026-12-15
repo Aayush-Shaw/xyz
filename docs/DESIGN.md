@@ -52,7 +52,7 @@ Score colors: 1 to 2 uses `danger`, 3 uses `warn`, 4 to 5 uses `brand` (for bars
 - **Layer 1 (`BackgroundTexture`):** a single small `fixed inset-0 z-0 pointer-events-none` component rendered in `src/app/layout.tsx`, sitting behind page content (`relative z-10`) and never scrolling.
 - **Texture:** a tactile inline SVG noise/grain pattern (`baseFrequency="0.38"`, `numOctaves="2"`, contrast-stretched with `feComponentTransfer`) at ~5% opacity in dark mode and ~9% opacity in light mode so grain stays clearly visible on `#EFEFEC` without muddying the surface.
 - **Side glows:** circular radial glows of `brand-glow` (`#3FCF8E` / `#3ECF8E`) centered vertically on the Y axis (`top-1/2`) on both the left and right viewport edges so only each half-circle is visible (`4–19%` opacity in light mode, `7–10%` in dark mode), slowly expanding and contracting via CSS keyframes (`glow-breathe`, 18s and 22s ease-in-out).
-- **Containment:** appears only on the page canvas, never on cards, inputs, dialogs, sheets, or toasts (their opaque `bg-surface`/`bg-raised` surfaces cover it cleanly).
+- **Containment:** appears only on the page canvas; `Card` uses a translucent glass surface (`bg-transparent backdrop-blur-xs`) so the background texture shows softly behind cards, while inputs, dialogs, sheets, toasts, and nested inner cards use opaque `bg-surface`/`bg-raised` surfaces.
 - **Motion:** zero animation on the grain texture itself; the slow corner glow animation runs via CSS keyframes and stops under `prefers-reduced-motion`.
 
 ## Typography
@@ -72,7 +72,7 @@ Score colors: 1 to 2 uses `danger`, 3 uses `warn`, 4 to 5 uses `brand` (for bars
 - Radius: inputs and buttons `rounded-md`, cards `rounded-lg`, dialogs `rounded-xl`, bottom sheet `rounded-t-2xl`
 - Surfaces are separated by background and a 1px `border-line`, not by shadows
 - No heavy shadows in light mode; only dialogs, sheets, toasts, and the floating Ask button use the theme-aware `shadow-float` token (`0 12px 30px -10px rgb(23 23 23 / 0.14)` in light, `0 25px 50px -12px rgb(0 0 0 / 0.50)` in dark)
-- No gradients on cards or buttons (the corner radial glow is restricted to the fixed page-background layer), no glass blur except a very light overlay blur behind dialogs
+- No gradients on cards or buttons (the corner radial glow is restricted to the fixed page-background layer), light backdrop blur only on translucent `Card` surfaces (`backdrop-blur-xs`) and dialog/sheet overlays (`backdrop-blur-[2px]`)
 - Spacing on a 4px grid. Page padding `px-4` on mobile, `md:px-6`. Content max width `max-w-[1600px]`, centered.
 
 ## Components
@@ -95,7 +95,7 @@ Score colors: 1 to 2 uses `danger`, 3 uses `warn`, 4 to 5 uses `brand` (for bars
 
 **Switch.** Pure CSS toggle, 36 by 20px, the thumb (`bg-brand-fg`) slides with a short overshoot transition. Off state uses `bg-subtle`; on state uses `bg-brand-strong`.
 
-**Card.** `bg-surface border border-line rounded-lg p-4`.
+**Card.** `rounded-2xl border border-line/70 bg-transparent backdrop-blur-xs p-4`.
 
 **Dialog.** Built on `@radix-ui/react-dialog` for focus trap, Escape and aria, animated with Motion. Overlay uses `bg-overlay`. On mobile it is a bottom sheet pinned to the bottom, `max-h-[90dvh]`, scrollable, with `pb-[env(safe-area-inset-bottom)]`. From `md` up it is a centered panel `max-w-lg`. Includes a close icon button.
 
@@ -113,7 +113,7 @@ Login:
 |        [X] XYZ Tech        |
 |     Monthly check-ins      |
 |                            |
-|  Username                  |
+|  Email                     |
 |  [______________________]  |
 |  Password                  |
 |  [______________________]  |
@@ -125,7 +125,7 @@ Login:
 +----------------------------+
 ```
 
-Centered card, the logo mark is the `BrandLogo` folded emerald X mark. Demo account chips fill the form when tapped.
+Centered card, the logo mark is the `BrandLogo` folded emerald X mark. Demo account chips for Ravi and Priya fill the form when tapped.
 
 Manager dashboard:
 

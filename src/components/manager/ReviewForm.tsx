@@ -83,6 +83,9 @@ export function ReviewForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSaving) {
+      return;
+    }
     const trimmedComment = comment.trim();
     const errors: FieldErrors = {};
 
@@ -132,6 +135,9 @@ export function ReviewForm({
   }
 
   function handleSaveAnyway() {
+    if (isSaving) {
+      return;
+    }
     const { outputQuality, attendance, teamwork } = scores;
     if (outputQuality === null || attendance === null || teamwork === null) {
       return;

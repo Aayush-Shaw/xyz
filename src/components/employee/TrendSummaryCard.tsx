@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { RefreshCw, Sparkles } from "lucide-react";
 
@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { createAiCache, useCachedAi } from "@/hooks/useCachedAi";
 import { summarizeTrend } from "@/lib/ai/trendSummary";
 import type { Review } from "@/types";
 
@@ -17,14 +18,7 @@ type Props = {
   reviews: Review[];
 };
 
-type SummaryState = {
-  forKey: string;
-  forRefresh: number;
-  text: string | null;
-  hasError: boolean;
-};
-
-const summaryCache = new Map<string, string>();
+const summaryCache = createAiCache<string>();
 
 export function TrendSummaryCard({ employeeId, employeeName, reviews }: Props) {
   const latestReview = reviews[0] ?? null;
@@ -33,72 +27,17 @@ export function TrendSummaryCard({ employeeId, employeeName, reviews }: Props) {
       ? `${employeeId}:${latestReview.id}`
       : null;
 
-  const [initialCached] = useState<string | null>(() =>
-    cacheKey ? (summaryCache.get(cacheKey) ?? null) : null,
+  const loadSummary = useCallback(
+    () => summarizeTrend(employeeName, reviews),
+    [employeeName, reviews],
   );
-  const [refreshCount, setRefreshCount] = useState(0);
-  const [state, setState] = useState<SummaryState | null>(null);
 
-  const hasInitialCache =
-    cacheKey !== null && initialCached !== null && refreshCount === 0;
-  const isSettled =
-    cacheKey !== null &&
-    state !== null &&
-    state.forKey === cacheKey &&
-    state.forRefresh === refreshCount;
-  const isLoading = cacheKey !== null && !hasInitialCache && !isSettled;
-
-  useEffect(() => {
-    if (!cacheKey || hasInitialCache) {
-      return;
-    }
-
-    let isCancelled = false;
-
-    summarizeTrend(employeeName, reviews)
-      .then((text) => {
-        if (isCancelled) {
-          return;
-        }
-        summaryCache.set(cacheKey, text);
-        setState({
-          forKey: cacheKey,
-          forRefresh: refreshCount,
-          text,
-          hasError: false,
-        });
-      })
-      .catch(() => {
-        if (isCancelled) {
-          return;
-        }
-        setState({
-          forKey: cacheKey,
-          forRefresh: refreshCount,
-          text: null,
-          hasError: true,
-        });
-      });
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [cacheKey, hasInitialCache, refreshCount, employeeName, reviews]);
-
-  function handleRefresh() {
-    if (!cacheKey || isLoading) {
-      return;
-    }
-    summaryCache.delete(cacheKey);
-    setRefreshCount((prev) => prev + 1);
-  }
-
-  const displayText = hasInitialCache
-    ? initialCached
-    : isSettled
-      ? state.text
-      : null;
-  const hasError = isSettled ? state.hasError : false;
+  const {
+    data: displayText,
+    isLoading,
+    hasError,
+    refresh,
+  } = useCachedAi(summaryCache, cacheKey, loadSummary);
 
   return (
     <Card className="space-y-3 border-brand/20">
@@ -113,7 +52,7 @@ export function TrendSummaryCard({ employeeId, employeeName, reviews }: Props) {
             type="button"
             aria-label="Refresh summary"
             disabled={isLoading}
-            onClick={handleRefresh}
+            onClick={refresh}
             className="inline-flex size-11 md:size-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-subtle hover:text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 disabled:pointer-events-none disabled:opacity-50"
           >
             <RefreshCw
@@ -139,14 +78,14 @@ export function TrendSummaryCard({ employeeId, employeeName, reviews }: Props) {
           <p className="text-sm text-muted">Couldn&apos;t generate this. Try again.</p>
           <Button
             variant="secondary"
-            onClick={handleRefresh}
+            onClick={refresh}
             className="border-brand/30"
           >
             Try again
           </Button>
         </div>
       ) : (
-        <p className="animate-fade-in text-sm leading-relaxed text-fg">
+        <p className="animate-fade-in wrap-break-word text-sm leading-relaxed text-fg">
           {displayText}
         </p>
       )}

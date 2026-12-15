@@ -12,11 +12,24 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { getUserEmail, users } from "@/data/users";
 import { dashboardPathForRole, useAuth } from "@/lib/auth/AuthProvider";
 
-const demoUsernames = new Set(["ravi", "priya", "sneha", "rohan"]);
-const demoAccounts = users.filter((u) => demoUsernames.has(u.username));
+const DEMO_ACCOUNTS = [
+  {
+    id: 1,
+    name: "Ravi",
+    role: "manager",
+    email: "ravi@xyztech.com",
+    password: "manager123",
+  },
+  {
+    id: 2,
+    name: "Priya",
+    role: "employee",
+    email: "priya@xyztech.com",
+    password: "emp123",
+  },
+] as const;
 
 export default function LoginPage() {
   const { user, isReady, login } = useAuth();
@@ -68,10 +81,7 @@ export default function LoginPage() {
     if (!result.user) {
       setIsSubmitting(false);
       setError(result.error ?? "Couldn't sign in. Try again.");
-      return;
     }
-
-    router.replace(dashboardPathForRole(result.user.role));
   }
 
   function handleSelectDemo(demoEmail: string, demoPassword: string) {
@@ -163,18 +173,16 @@ export default function LoginPage() {
             <div className="mt-5 border-t border-line pt-4">
               <p className="mb-2.5 text-sm text-muted">Demo accounts</p>
               <div className="grid grid-cols-2 gap-2">
-                {demoAccounts.map((account) => (
+                {DEMO_ACCOUNTS.map((account) => (
                   <button
                     key={account.id}
                     type="button"
                     disabled={isSubmitting}
-                    onClick={() =>
-                      handleSelectDemo(getUserEmail(account.username), account.password)
-                    }
+                    onClick={() => handleSelectDemo(account.email, account.password)}
                     className="flex min-h-11 flex-col items-start justify-center rounded-md border border-line bg-subtle px-3 py-2 text-left transition-colors hover:border-line-strong disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50"
                   >
                     <span className="text-xs font-medium text-fg">
-                      {account.name.split(" ")[0]}
+                      {account.name}
                     </span>
                     <span className="text-xs text-muted">{account.role}</span>
                   </button>

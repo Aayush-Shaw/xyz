@@ -14,9 +14,11 @@ export default function AppAreaLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   const expectedPrefix = user ? dashboardPathForRole(user.role) : null;
-  const isAuthorized = Boolean(
-    isReady && user && expectedPrefix && pathname.startsWith(expectedPrefix),
+  const matchesExpectedRoute = Boolean(
+    expectedPrefix &&
+      (pathname === expectedPrefix || pathname.startsWith(`${expectedPrefix}/`)),
   );
+  const isAuthorized = Boolean(isReady && user && matchesExpectedRoute);
 
   useEffect(() => {
     if (!isReady) {
@@ -26,10 +28,10 @@ export default function AppAreaLayout({ children }: { children: ReactNode }) {
       router.replace("/login");
       return;
     }
-    if (expectedPrefix && !pathname.startsWith(expectedPrefix)) {
+    if (expectedPrefix && !matchesExpectedRoute) {
       router.replace(expectedPrefix);
     }
-  }, [isReady, user, expectedPrefix, pathname, router]);
+  }, [isReady, user, expectedPrefix, matchesExpectedRoute, router]);
 
   if (!isAuthorized) {
     return (

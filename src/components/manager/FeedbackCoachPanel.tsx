@@ -127,8 +127,8 @@ export function FeedbackCoachPanel({
 
           {result.tips.length > 0 ? (
             <ul className="list-disc space-y-1 pl-4 text-xs text-muted">
-              {result.tips.map((tip) => (
-                <li key={tip}>{tip}</li>
+              {result.tips.map((tip, index) => (
+                <li key={`${index}-${tip}`}>{tip}</li>
               ))}
             </ul>
           ) : null}

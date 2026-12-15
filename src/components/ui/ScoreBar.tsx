@@ -1,4 +1,4 @@
-import { scoreTone } from "@/lib/scores";
+import { scoreTextClasses, scoreTone } from "@/lib/scores";
 
 type Props = {
   label: string;
@@ -9,12 +9,6 @@ const fillClasses = {
   brand: "bg-brand",
   warn: "bg-warn",
   danger: "bg-danger",
-};
-
-const textClasses = {
-  brand: "text-brand-text",
-  warn: "text-warn",
-  danger: "text-danger",
 };
 
 export function ScoreBar({ label, score }: Props) {
@@ -30,7 +24,7 @@ export function ScoreBar({ label, score }: Props) {
           style={{ width: `${percent}%` }}
         />
       </div>
-      <span className={`text-right text-sm font-medium tabular-nums ${textClasses[tone]}`}>
+      <span className={`text-right text-sm font-medium tabular-nums ${scoreTextClasses[tone]}`}>
         {score}
       </span>
     </div>

@@ -1,17 +1,11 @@
 import { Card } from "@/components/ui/Card";
 import { ScoreBar } from "@/components/ui/ScoreBar";
 import { formatMonth } from "@/lib/months";
-import { averageScore, scoreTone } from "@/lib/scores";
+import { averageScore, scoreTextClasses, scoreTone } from "@/lib/scores";
 import type { Review } from "@/types";
 
 type Props = {
   latestReview: Review;
-};
-
-const toneTextClasses = {
-  brand: "text-brand-text",
-  warn: "text-warn",
-  danger: "text-danger",
 };
 
 export function SummaryCard({ latestReview }: Props) {
@@ -26,7 +20,7 @@ export function SummaryCard({ latestReview }: Props) {
         </p>
         <div className="mt-1 flex items-baseline gap-2">
           <span
-            className={`text-2xl font-semibold tabular-nums ${toneTextClasses[tone]}`}
+            className={`text-2xl font-semibold tabular-nums ${scoreTextClasses[tone]}`}
           >
             {average.toFixed(1)}
           </span>

@@ -2,19 +2,13 @@ import { Card } from "@/components/ui/Card";
 import { ScoreBar } from "@/components/ui/ScoreBar";
 import { getUserById } from "@/data/users";
 import { formatMonth } from "@/lib/months";
-import { averageScore, scoreTone } from "@/lib/scores";
+import { averageScore, scoreTextClasses, scoreTone } from "@/lib/scores";
 import type { Review } from "@/types";
 
 type Props = {
   review: Review;
   isLatest: boolean;
   isLast: boolean;
-};
-
-const toneTextClasses = {
-  brand: "text-brand-text",
-  warn: "text-warn",
-  danger: "text-danger",
 };
 
 export function TimelineItem({ review, isLatest, isLast }: Props) {
@@ -27,12 +21,12 @@ export function TimelineItem({ review, isLatest, isLast }: Props) {
       {!isLast ? (
         <span
           aria-hidden="true"
-          className="absolute left-[5px] top-3 bottom-[-16px] w-px bg-line"
+          className="absolute left-1.25 top-3 -bottom-4 w-px bg-line"
         />
       ) : null}
       <span
         aria-hidden="true"
-        className={`absolute left-0 top-1.5 size-[11px] rounded-full border-2 border-canvas ${
+        className={`absolute left-0 top-1.5 size-2.75 rounded-full border-2 border-canvas ${
           isLatest ? "bg-brand" : "bg-line-strong"
         }`}
       />
@@ -43,7 +37,7 @@ export function TimelineItem({ review, isLatest, isLast }: Props) {
             {formatMonth(review.reviewMonth)}
           </span>
           <span
-            className={`text-sm font-medium tabular-nums ${toneTextClasses[tone]}`}
+            className={`text-sm font-medium tabular-nums ${scoreTextClasses[tone]}`}
           >
             {average.toFixed(1)}
           </span>
@@ -55,7 +49,7 @@ export function TimelineItem({ review, isLatest, isLast }: Props) {
           <ScoreBar label="Teamwork" score={review.teamwork} />
         </div>
 
-        <p className="border-t border-line pt-3 text-sm leading-relaxed text-fg">
+        <p className="wrap-break-word border-t border-line pt-3 text-sm leading-relaxed text-fg">
           {review.comment}
         </p>
 

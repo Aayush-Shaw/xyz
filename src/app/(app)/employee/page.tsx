@@ -30,6 +30,14 @@ export default function EmployeePage() {
   const { data: reviews, isLoading, error, reload } = useLoad(loadReviews);
   const latestReview = reviews?.[0] ?? null;
 
+  const emptyReviewsState = (
+    <EmptyState
+      icon={ClipboardList}
+      title="No reviews yet"
+      description="Your monthly performance check-ins will appear here once your manager submits your first review."
+    />
+  );
+
   return (
     <div className="space-y-6">
       <h1 className="font-heading text-xl font-semibold tracking-tight text-fg">
@@ -50,14 +58,10 @@ export default function EmployeePage() {
           }
         />
       ) : !reviews || !user ? (
-        <EmptyState
-          icon={ClipboardList}
-          title="No reviews yet"
-          description="Your monthly performance check-ins will appear here once your manager submits your first review."
-        />
+        emptyReviewsState
       ) : (
         <div className="grid grid-cols-1 gap-6 animate-fade-in md:grid-cols-[1fr_21rem] md:items-start lg:grid-cols-[1fr_24rem]">
-          <aside className="space-y-4 md:col-start-2 md:row-start-1">
+          <aside className="min-w-0 space-y-4 md:col-start-2 md:row-start-1">
             {latestReview ? <SummaryCard latestReview={latestReview} /> : null}
             <GrowthPlanCard
               employeeId={user.id}
@@ -73,17 +77,9 @@ export default function EmployeePage() {
             ) : null}
           </aside>
 
-          <section className="space-y-3 md:col-start-1 md:row-start-1">
+          <section className="min-w-0 space-y-3 md:col-start-1 md:row-start-1">
             <h2 className="font-heading text-sm font-medium text-fg">History</h2>
-            {reviews.length === 0 ? (
-              <EmptyState
-                icon={ClipboardList}
-                title="No reviews yet"
-                description="Your monthly performance check-ins will appear here once your manager submits your first review."
-              />
-            ) : (
-              <ReviewTimeline reviews={reviews} />
-            )}
+            {reviews.length === 0 ? emptyReviewsState : <ReviewTimeline reviews={reviews} />}
           </section>
         </div>
       )}

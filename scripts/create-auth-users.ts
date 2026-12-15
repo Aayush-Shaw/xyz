@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -6,6 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { getUserEmail, users } from "@/data/users";
 import type { Database } from "@/lib/supabase";
+import type { User } from "@/types";
 
 function loadLocalEnv(): void {
   const envPath = resolve(process.cwd(), ".env.local");
@@ -39,6 +41,23 @@ function loadLocalEnv(): void {
       process.env[key] = value;
     }
   }
+}
+
+function resolveProvisionPassword(user: User): {
+  password: string;
+  source: "env" | "random";
+} {
+  const userEnvKey = `SEED_PASSWORD_${user.username.toUpperCase()}`;
+  const roleEnvKey =
+    user.role === "manager" ? "DEMO_MANAGER_PASSWORD" : "DEMO_EMPLOYEE_PASSWORD";
+  const fromEnv =
+    process.env[userEnvKey]?.trim() || process.env[roleEnvKey]?.trim();
+
+  if (fromEnv) {
+    return { password: fromEnv, source: "env" };
+  }
+
+  return { password: randomBytes(16).toString("base64url"), source: "random" };
 }
 
 async function listExistingEmails(
@@ -118,9 +137,11 @@ async function main(): Promise<void> {
       continue;
     }
 
+    const { password, source } = resolveProvisionPassword(user);
+
     const { error } = await supabase.auth.admin.createUser({
       email,
-      password: user.password,
+      password,
       email_confirm: true,
       app_metadata: {
         user_id: user.id,
@@ -139,7 +160,9 @@ async function main(): Promise<void> {
     }
 
     created += 1;
-    process.stdout.write(`Created: ${email} (${user.role})\n`);
+    process.stdout.write(
+      `Created: ${email} (${user.role}, password from ${source})\n`,
+    );
   }
 
   process.stdout.write(

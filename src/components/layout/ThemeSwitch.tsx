@@ -1,20 +1,16 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
-import { Check, Monitor, Moon, Sun } from "lucide-react";
+import { Check, Monitor } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
+import { useDismiss } from "@/hooks/useDismiss";
 import { bounce } from "@/lib/motion";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import type { ThemeMode } from "@/lib/theme/theme";
-
-const OPTIONS: Array<{ value: ThemeMode; label: string; icon: typeof Sun }> = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
-];
+import { THEME_OPTIONS } from "@/lib/theme/themeOptions";
 
 export function ThemeSwitch() {
   const { theme, setTheme } = useTheme();
@@ -25,38 +21,15 @@ export function ThemeSwitch() {
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const menuId = useId();
 
-  const currentOption = OPTIONS.find((option) => option.value === theme) ?? OPTIONS[2];
+  const currentOption =
+    THEME_OPTIONS.find((option) => option.value === theme) ?? THEME_OPTIONS[2];
   const ActiveIcon = currentOption ? currentOption.icon : Monitor;
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
+  const closeMenu = useCallback(() => {
+    setIsOpen(false);
+  }, []);
 
-    function handlePointerDown(event: PointerEvent) {
-      if (
-        containerRef.current &&
-        event.target instanceof Node &&
-        !containerRef.current.contains(event.target)
-      ) {
-        setIsOpen(false);
-      }
-    }
-
-    function handleKeyDown(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      }
-    }
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
+  useDismiss(isOpen, containerRef, closeMenu, triggerRef);
 
   function handleSelect(mode: ThemeMode) {
     setTheme(mode);
@@ -72,7 +45,7 @@ export function ThemeSwitch() {
     const activeIndex = itemRefs.current.findIndex((el) => el === document.activeElement);
     const delta = event.key === "ArrowDown" ? 1 : -1;
     const baseIndex = activeIndex === -1 ? 0 : activeIndex;
-    const nextIndex = (baseIndex + delta + OPTIONS.length) % OPTIONS.length;
+    const nextIndex = (baseIndex + delta + THEME_OPTIONS.length) % THEME_OPTIONS.length;
     itemRefs.current[nextIndex]?.focus();
   }
 
@@ -108,7 +81,7 @@ export function ThemeSwitch() {
             }}
             className="absolute right-0 top-full z-40 mt-2 w-36 origin-top-right rounded-xl border border-line bg-surface p-1.5 shadow-float"
           >
-            {OPTIONS.map((option, index) => {
+            {THEME_OPTIONS.map((option, index) => {
               const Icon = option.icon;
               const isSelected = theme === option.value;
 

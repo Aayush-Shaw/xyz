@@ -14,7 +14,7 @@ export type ReviewRow = {
   updated_at: string;
 };
 
-export type ReviewInsert = {
+type ReviewInsert = {
   employee_id: number;
   manager_id: number;
   review_month: string;

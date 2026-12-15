@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { CheckCircle2, Compass, RefreshCw, Target } from "lucide-react";
 
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { createAiCache, useCachedAi } from "@/hooks/useCachedAi";
 import { generateGrowthPlan } from "@/lib/ai/growthPlan";
 import type { GrowthPlan, Review } from "@/types";
 
@@ -18,14 +19,7 @@ type Props = {
   reviews: Review[];
 };
 
-type PlanState = {
-  forKey: string;
-  forRefresh: number;
-  plan: GrowthPlan | null;
-  hasError: boolean;
-};
-
-const growthPlanCache = new Map<string, GrowthPlan>();
+const growthPlanCache = createAiCache<GrowthPlan>();
 
 export function GrowthPlanCard({ employeeId, employeeName, reviews }: Props) {
   const latestReview = reviews[0] ?? null;
@@ -34,68 +28,18 @@ export function GrowthPlanCard({ employeeId, employeeName, reviews }: Props) {
       ? `${employeeId}:${latestReview.id}`
       : null;
 
-  const [initialCached] = useState<GrowthPlan | null>(() =>
-    cacheKey ? (growthPlanCache.get(cacheKey) ?? null) : null,
+  const loadPlan = useCallback(
+    () => generateGrowthPlan(employeeName, reviews),
+    [employeeName, reviews],
   );
-  const [refreshCount, setRefreshCount] = useState(0);
-  const [state, setState] = useState<PlanState | null>(null);
 
-  const hasInitialCache =
-    cacheKey !== null && initialCached !== null && refreshCount === 0;
-  const isSettled =
-    cacheKey !== null &&
-    state !== null &&
-    state.forKey === cacheKey &&
-    state.forRefresh === refreshCount;
-  const isLoading = cacheKey !== null && !hasInitialCache && !isSettled;
+  const {
+    data: plan,
+    isLoading,
+    hasError,
+    refresh,
+  } = useCachedAi(growthPlanCache, cacheKey, loadPlan);
 
-  useEffect(() => {
-    if (!cacheKey || hasInitialCache) {
-      return;
-    }
-
-    let isCancelled = false;
-
-    generateGrowthPlan(employeeName, reviews)
-      .then((plan) => {
-        if (isCancelled) {
-          return;
-        }
-        growthPlanCache.set(cacheKey, plan);
-        setState({
-          forKey: cacheKey,
-          forRefresh: refreshCount,
-          plan,
-          hasError: false,
-        });
-      })
-      .catch(() => {
-        if (isCancelled) {
-          return;
-        }
-        setState({
-          forKey: cacheKey,
-          forRefresh: refreshCount,
-          plan: null,
-          hasError: true,
-        });
-      });
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [cacheKey, hasInitialCache, refreshCount, employeeName, reviews]);
-
-  function handleRefresh() {
-    if (!cacheKey || isLoading) {
-      return;
-    }
-    growthPlanCache.delete(cacheKey);
-    setRefreshCount((prev) => prev + 1);
-  }
-
-  const plan = hasInitialCache ? initialCached : isSettled ? state.plan : null;
-  const hasError = isSettled ? state.hasError : false;
   const reviewCountUsed = Math.min(reviews.length, 3);
 
   return (
@@ -113,7 +57,7 @@ export function GrowthPlanCard({ employeeId, employeeName, reviews }: Props) {
             type="button"
             aria-label="Refresh growth plan"
             disabled={isLoading}
-            onClick={handleRefresh}
+            onClick={refresh}
             className="inline-flex size-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-subtle hover:text-fg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/50 disabled:pointer-events-none disabled:opacity-50 md:size-8"
           >
             <RefreshCw
@@ -143,7 +87,7 @@ export function GrowthPlanCard({ employeeId, employeeName, reviews }: Props) {
           </p>
           <Button
             variant="secondary"
-            onClick={handleRefresh}
+            onClick={refresh}
             className="border-brand/30"
           >
             Try again
@@ -160,7 +104,7 @@ export function GrowthPlanCard({ employeeId, employeeName, reviews }: Props) {
 
           <div className="rounded-md border border-brand/20 bg-brand-soft px-3 py-2.5">
             <p className="text-xs font-medium text-brand-text">Overall goal</p>
-            <p className="mt-1 text-sm font-medium leading-snug text-fg">
+            <p className="mt-1 wrap-break-word text-sm font-medium leading-snug text-fg">
               {plan.overallGoal}
             </p>
           </div>
@@ -170,11 +114,11 @@ export function GrowthPlanCard({ employeeId, employeeName, reviews }: Props) {
               className="mt-0.5 size-4 shrink-0 text-brand"
               aria-hidden="true"
             />
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-medium text-muted">
                 What&apos;s going well
               </p>
-              <p className="mt-0.5 text-sm leading-relaxed text-fg">
+              <p className="mt-0.5 wrap-break-word text-sm leading-relaxed text-fg">
                 {plan.strength}
               </p>
             </div>
@@ -201,7 +145,7 @@ export function GrowthPlanCard({ employeeId, employeeName, reviews }: Props) {
               <Compass className="size-3.5 text-brand" aria-hidden="true" />
               <span>Start today</span>
             </div>
-            <p className="mt-1 text-sm leading-relaxed text-fg">
+            <p className="mt-1 wrap-break-word text-sm leading-relaxed text-fg">
               {plan.nextStep}
             </p>
           </div>

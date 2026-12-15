@@ -24,7 +24,7 @@ type Props = {
   contextError: string | null;
   isReplying: boolean;
   onRetryContext: () => void;
-  onRetryQuestion: (question: string) => void;
+  onRetryQuestion: (question: string, messageId: number) => void;
 };
 
 export function HrChatMessageList({
@@ -92,12 +92,12 @@ export function HrChatMessageList({
                 <Badge variant="brand">AI</Badge>
               </div>
             ) : null}
-            <p>{msg.text}</p>
+            <p className="wrap-break-word">{msg.text}</p>
             {msg.isError && msg.retryQuestion ? (
               <Button
                 variant="secondary"
                 disabled={isReplying}
-                onClick={() => onRetryQuestion(msg.retryQuestion ?? "")}
+                onClick={() => onRetryQuestion(msg.retryQuestion ?? "", msg.id)}
                 className="border-brand/30 text-xs"
               >
                 Try again

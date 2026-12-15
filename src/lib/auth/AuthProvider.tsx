@@ -13,10 +13,11 @@ import type { ReactNode } from "react";
 import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
 
 import { getUserByEmail } from "@/data/users";
+import { clearCachedAi } from "@/hooks/useCachedAi";
 import { getSupabaseClient } from "@/lib/supabase";
 import type { Role, User } from "@/types";
 
-export type LoginResult = {
+type LoginResult = {
   user: User | null;
   error: string | null;
 };
@@ -62,9 +63,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         const {
           data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, session) => {
+        } = supabase.auth.onAuthStateChange((event, session) => {
           if (!isMounted) {
             return;
+          }
+          if (event === "SIGNED_OUT" || !session?.user) {
+            clearCachedAi();
           }
           setUser(resolveAppUser(session?.user));
           setIsReady(true);
@@ -128,10 +132,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         setUser(matchedUser);
         return { user: matchedUser, error: null };
-      } catch (err: unknown) {
-        const message =
-          err instanceof Error ? err.message : "Couldn't sign in. Try again.";
-        return { user: null, error: message };
+      } catch {
+        return { user: null, error: "Couldn't sign in. Try again." };
       }
     },
     [],
@@ -147,6 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Clear local user state even if network sign-out fails.
     }
+    clearCachedAi();
     setUser(null);
   }, []);
 

@@ -2,8 +2,6 @@
 
 Work one phase at a time. At the end of a phase: run `npx tsc --noEmit`, `npm run lint` and `npm run build`, check the screens at 360px and at desktop width, write a short summary, then wait for the user. Tick the boxes as you go.
 
-Phases 0 to 8 are the interface with mock data. Phases 9 to 11 start only when the user says so.
-
 ## Phase 0: Project setup
 
 - [x] Run Step zero from `AGENTS.md`: `npm ls next react react-dom tailwindcss typescript`, read `package.json`, `tsconfig.json`, and check for `tailwind.config.*`. Report the versions to the user and read the official docs for them.
@@ -36,17 +34,17 @@ Done when: helpers compile and behave correctly for a December 2026 date, includ
 
 Done when: every component renders correctly at 360px, has a focus ring, and works with the keyboard. Dialog closes with Escape and returns focus.
 
-## Phase 3: Data layer (mock)
+## Phase 3: Data layer (mock -> replaced in Phase 9)
 
 - [x] `src/data/users.ts` with the 21 users
-- [x] `src/data/seedReviews.ts` following the scenarios in `REQUIREMENTS.md`
-- [x] `mockStore.ts`, `errors.ts`, `reviews.ts` with the four async functions wrapped in `withMinDelay`
+- [x] Mock data and store verified before Phase 9 (later removed when Supabase was connected)
+- [x] `errors.ts`, `reviews.ts` with the four async functions wrapped in `withMinDelay`
 
 Done when: each function returns the right data after at least 1 second and `createReview` rejects duplicates with `DuplicateReviewError`.
 
 ## Phase 4: Auth and routing
 
-- [x] `session.ts`, `AuthProvider`, `/login` with demo account chips
+- [x] `AuthProvider`, `/login` with demo account chips (migrated to email-based Supabase Auth)
 - [x] `/` redirect, `(app)/layout.tsx` guard, `AppHeader` with logout
 - [x] Redirect rules A1 to A6 from `REQUIREMENTS.md`
 
@@ -70,15 +68,16 @@ Done when: M1 to M9 pass. Reviewing an employee flips their row and the new revi
 
 Done when: E1 to E4 pass for several employees.
 
-## Phase 7: AI UI with stubs
+## Phase 7: AI UI
 
-- [x] `src/lib/ai/*` stubs with the signatures from `AI_FEATURES.md`
+- [x] `src/lib/ai/*` wrappers with the signatures from `AI_FEATURES.md`
 - [x] TrendSummaryCard with skeleton, refresh and cache
 - [x] Feedback coach panel and consistency warning in `ReviewForm`
 - [x] HrChatSheet with suggestion chips and typing indicator
+- [x] GrowthPlanCard on the employee dashboard
 - [x] Error and retry states for each
 
-Done when: all four features work end to end with stubs, and Sneha Rao's seeded review triggers the mismatch warning.
+Done when: all five features work end to end, and Sneha Rao's seeded review triggers the mismatch warning.
 
 ## Phase 8: Polish and checks
 
@@ -100,18 +99,21 @@ Done when: the user signs off on the interface.
 - [x] Part 5: build fixed `BackgroundTexture` component (subtle SVG grain + quiet corner radial glow) above Layer 0 `canvas` and behind content, respecting `prefers-reduced-motion`
 - [x] Part 6: verify every screen in both light and dark modes at 360px and desktop (`login`, `manager`, `ReviewForm` / `ReviewDetails`, `employee` timeline, AI cards, dialogs, sheets, toasts, and skeletons), then run `npx tsc --noEmit`, `npm run lint`, and `npm run build`
 
-## Phase 9: Supabase (starts only when the user says so)
+## Phase 9: Supabase
 
-Follow `DATABASE.md`.
+- [x] Connected Supabase Postgres + Auth (`src/lib/supabase.ts`, `src/lib/data/reviews.ts`, `src/lib/auth/AuthProvider.tsx`, `scripts/create-auth-users.ts`, `supabase/seed.sql`)
+- [x] Removed early-phase mock store, seed module, and localStorage session helper, and removed `password` from `User` / `src/data/users.ts`
+- [x] Enabled RLS, `is_manager()` policy helper, and `anon` revocation in Supabase
 
-## Phase 10: Real AI (starts only when the user says so)
+## Phase 10: Real AI
 
-Ask which free provider to use, then follow `AI_FEATURES.md`.
+- [x] Connected Google Gemini via `src/lib/ai/gemini.ts` and `/api/ai/*/route.ts`
+- [x] Enforced Bearer token auth (`supabase.auth.getUser`), role/ownership checks, strict payload schemas, `systemInstruction` prompt delimiters, and per-user in-memory rate limiting
 
-## Phase 11: Deploy and documentation (starts only when the user says so)
+## Phase 11: Deploy and documentation
 
 - [ ] Deploy to Vercel and test both roles on the hosted link
-- [ ] README: what it is, how to run it, demo accounts, env variables, folder overview, the intentional 1 second loading delay
-- [ ] Technical documentation: architecture, data model, AI design, limitations and what would change for production
-- [ ] Short note: why AI was used this way, and what would be improved with more time
-- [ ] Run a security pass before submitting
+- [x] README: what it is, how to run it, demo accounts, env variables, folder/loading overview, known limitations
+- [x] Technical documentation: architecture, data model, AI design, limitations (in-memory rate limit, no CSP)
+- [x] Short note: why AI was used this way, and what would be improved with more time
+- [x] Run security and simplicity audit and apply approved fixes

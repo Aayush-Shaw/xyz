@@ -26,23 +26,25 @@ export function GrowthPlanFocusItem({ area }: Props) {
         <Badge variant={badge.variant}>{badge.label}</Badge>
       </div>
 
-      <p className="text-xs leading-relaxed text-muted">{area.evidence}</p>
+      <p className="wrap-break-word text-xs leading-relaxed text-muted">{area.evidence}</p>
 
-      <p className="text-sm font-medium leading-snug text-fg">{area.goal}</p>
+      <p className="wrap-break-word text-sm font-medium leading-snug text-fg">{area.goal}</p>
 
       <ul className="space-y-1.5">
-        {area.actions.map((action) => (
-          <li key={action} className="flex items-start gap-2">
+        {area.actions.map((action, index) => (
+          <li key={`${index}-${action}`} className="flex items-start gap-2">
             <ArrowRight
               className="mt-0.5 size-3.5 shrink-0 text-brand"
               aria-hidden="true"
             />
-            <span className="text-xs leading-relaxed text-fg">{action}</span>
+            <span className="min-w-0 wrap-break-word text-xs leading-relaxed text-fg">
+              {action}
+            </span>
           </li>
         ))}
       </ul>
 
-      <p className="border-t border-line pt-2 text-xs leading-relaxed text-muted">
+      <p className="wrap-break-word border-t border-line pt-2 text-xs leading-relaxed text-muted">
         <span className="font-medium text-fg">By next review: </span>
         {area.successMeasure}
       </p>

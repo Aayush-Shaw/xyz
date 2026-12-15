@@ -1,23 +1,18 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from "react";
 
-import { LogOut, Monitor, Moon, Settings, Sun } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
+import { useDismiss } from "@/hooks/useDismiss";
 import { bounce } from "@/lib/motion";
 import { useTheme } from "@/lib/theme/ThemeProvider";
-import type { ThemeMode } from "@/lib/theme/theme";
+import { THEME_OPTIONS } from "@/lib/theme/themeOptions";
 
 type Props = {
   onLogout: () => void;
 };
-
-const THEME_OPTIONS: Array<{ value: ThemeMode; label: string; icon: typeof Sun }> = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
-];
 
 export function SettingsMenu({ onLogout }: Props) {
   const { theme, setTheme } = useTheme();
@@ -32,35 +27,11 @@ export function SettingsMenu({ onLogout }: Props) {
     THEME_OPTIONS.findIndex((option) => option.value === theme),
   );
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
+  const closeMenu = useCallback(() => {
+    setIsOpen(false);
+  }, []);
 
-    function handlePointerDown(event: PointerEvent) {
-      if (
-        containerRef.current &&
-        event.target instanceof Node &&
-        !containerRef.current.contains(event.target)
-      ) {
-        setIsOpen(false);
-      }
-    }
-
-    function handleKeyDown(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        triggerRef.current?.focus();
-      }
-    }
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
+  useDismiss(isOpen, containerRef, closeMenu, triggerRef);
 
   return (
     <div ref={containerRef} className="relative">

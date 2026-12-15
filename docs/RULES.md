@@ -41,7 +41,7 @@ Before applying any rule below, do "Step zero" from `AGENTS.md`: check the insta
 - Both light and dark themes must meet WCAG AA contrast (`>= 4.5:1`) for normal text. Light mode avoids pure white (`#FFFFFF`) as the page background (`#EFEFEC`) and avoids heavy drop shadows. `#3FCF8E` is decorative only (glows, subtle tints) and never used as text on the light background; light-mode green text and primary buttons use the contrast-verified deeper green (`#13734D`, adjusted from `#1F9D6B` for AA) with `#FFFFFF` text on primary buttons.
 - Theme switching supports `Light` (`Sun`), `Dark` (`Moon`), and `System` (`Monitor`) with `System` as default, live `prefers-color-scheme` updates, `localStorage` persistence, and a tiny inline `<script>` in the root layout `<head>` to set `.dark` and `color-scheme` before first paint (no `next-themes` without user approval). The header menu must be reachable in one tap on mobile with `>= 44px` touch targets. Keep theme state completely out of Supabase and AI code.
 - Load fonts with `next/font/google` in `src/app/layout.tsx` (`Manrope` for headings via `font-heading`, `Inter` for body via `font-sans`), with `display: "swap"` and only needed weights, exposed as CSS variables and mapped in `@theme inline`. No manual font files and no `<link>` tags.
-- The subtle SVG grain texture and soft left/right Y-axis-centered half-circle radial glows live in a single `fixed inset-0 pointer-events-none` component (`BackgroundTexture`) placed over the flat `canvas` layer and behind all content; never on cards, inputs, or dialogs. Keep the grain texture static; only the side glows breathe slowly via CSS keyframes, and `prefers-reduced-motion` disables that animation.
+- The subtle SVG grain texture and soft left/right Y-axis-centered half-circle radial glows live in a single `fixed inset-0 pointer-events-none` component (`BackgroundTexture`) placed over the flat `canvas` layer and behind all content; `Card` uses a translucent glass surface (`bg-transparent backdrop-blur-xs`) while inputs, dialogs, sheets, toasts, and nested panels stay opaque. Keep the grain texture static; only the side glows breathe slowly via CSS keyframes, and `prefers-reduced-motion` disables that animation.
 - Skeletons and the 1 second minimum loading time stay, and skeleton colors must work clearly in both themes. Check every screen at 360px width in both themes.
 - Class order: layout, spacing, sizing, typography, color, border, effects, states. Keep long class strings on one line unless they get unreadable, then break per group.
 - Conditional classes use plain template strings with a ternary, and only for small cases:
@@ -82,10 +82,10 @@ The package is `motion`, not `framer-motion`. Spring settings live in `src/lib/m
 
 ## Data and auth
 
-- Components never import mock data directly. They call functions from `src/lib/data/`.
-- `localStorage` is touched only in `src/lib/auth/session.ts` and `src/lib/theme/theme.ts` (and `src/lib/data/mockStore.ts` before Phase 9).
-- Every data function is `async` and returns plain typed objects, so swapping in Supabase later changes only `src/lib/data/`.
-- API keys never appear in client code. Secrets go in `.env.local`, and `.env.example` lists the names with empty values.
+- Components never import review data directly. They call functions from `src/lib/data/`.
+- `localStorage` is touched only in `src/lib/theme/theme.ts` (plus Supabase Auth's client session persistence).
+- Every data function is `async` and returns plain typed objects.
+- API keys and service-role keys never appear in client code. Secrets go in `.env.local`, and `.env.example` lists the names with empty values.
 
 ## UI copy
 
@@ -107,5 +107,4 @@ The package is `motion`, not `framer-motion`. Spring settings live in `src/lib/m
 - Uppercase tracked-out labels, gradient backgrounds, heavy drop shadows, emojis
 - Hardcoded hex colors, hardcoded dark colors/shadows, or `#3FCF8E` text on light backgrounds inside components
 - Manual font files, Google Fonts `<link>` tags, or installing `next-themes` without asking the user first
-- Real Supabase or AI calls before Phase 9 and Phase 10
 - Marking a phase done without running `npx tsc --noEmit`, `npm run lint` and `npm run build`

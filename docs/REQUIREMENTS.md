@@ -7,7 +7,6 @@
 ## The original assignment (summary)
 
 - Two roles: Manager and Employee
-- Simple hardcoded login, no real auth system
 - Manager dashboard: score an employee 1 to 5 on Output Quality, Attendance and Teamwork, add a written comment, submit
 - Employee dashboard: monthly score history and manager feedback in a timeline
 - Supabase (Postgres) stores one row per monthly review: scores, comment, employee, timestamp
@@ -23,58 +22,58 @@
 | Company / product name | Company: XYZ Tech. Product name: XYZ Tech |
 | Theme | Light, dark, and system (system is the default), Supabase-inspired look (see `DESIGN.md`) |
 | Layout | Mobile first, then `md` and up |
-| Build order | Full interface with mock data first. Supabase after the interface is done. |
-| Mock team | 21 people: 1 manager and 20 employees |
+| Build order | Full interface first, then Supabase (Auth + RLS + Postgres), then real Gemini AI |
+| Team roster | 21 people: 1 manager and 20 employees |
 | Review month | Manager can pick any month from 12 months ago up to the current month. No future months. |
 | Editing | No edit and no delete. The brief does not ask for it. A second review for the same employee and month is blocked. |
-| Login | Hardcoded users. Session stays after a page refresh. Demo accounts are shown on the login page so reviewers can try both roles. |
-| AI features | All five get UI: trend summary, personal growth plan, feedback coach, score vs comment check, HR chat |
-| Loading | Skeleton screens everywhere data loads. Every load takes at least 1 second so the skeletons are visible. This stays on permanently, also after Supabase. |
+| Login | Email-based Supabase Auth (`@xyztech.com`). Session persists across page refresh. Demo autofill buttons for Ravi and Priya are shown on `/login`. |
+| AI features | All five use Google Gemini via authenticated `/api/ai/*` routes: trend summary, personal growth plan, feedback coach, score vs comment check, HR chat |
+| Loading | Skeleton screens everywhere data loads. Every review data load takes at least 1 second so the skeletons are visible. |
 | Animation | Simple and aesthetic. CSS first, Motion only where CSS cannot do it. |
 | Icons | Lucide |
 | Package manager | npm |
-| Extra packages | Only `motion`, `lucide-react`, `@radix-ui/react-dialog`. No class-name helper (`clsx` was removed to keep things simple). |
+| Extra packages | `motion`, `lucide-react`, `@radix-ui/react-dialog`, `@supabase/supabase-js`. No class-name helper (`clsx` was removed to keep things simple). |
 | Versions | Always check the installed Next.js, Tailwind and TypeScript versions first and follow their current docs. No old-version techniques. |
 | Instruction files | `AGENTS.md` at the root and everything else in `docs/` |
 
 ## Users
 
-Hardcoded in `src/data/users.ts`. Ids must stay fixed because the database will reference them later.
+Roster defined in `src/data/users.ts` (without passwords). IDs stay fixed to match `public.users` foreign keys and Supabase Auth `app_metadata`. Emails follow `<username>@xyztech.com`.
 
-| id | Name | Username | Password | Role |
-|---|---|---|---|---|
-| 1 | Ravi Sharma | ravi | manager123 | manager |
-| 2 | Priya Nair | priya | emp123 | employee |
-| 3 | Amit Verma | amit | emp123 | employee |
-| 4 | Sneha Rao | sneha | emp123 | employee |
-| 5 | Karan Mehta | karan | emp123 | employee |
-| 6 | Divya Iyer | divya | emp123 | employee |
-| 7 | Rohan Gupta | rohan | emp123 | employee |
-| 8 | Ananya Das | ananya | emp123 | employee |
-| 9 | Vikram Singh | vikram | emp123 | employee |
-| 10 | Meera Joshi | meera | emp123 | employee |
-| 11 | Arjun Reddy | arjun | emp123 | employee |
-| 12 | Pooja Patel | pooja | emp123 | employee |
-| 13 | Nikhil Bansal | nikhil | emp123 | employee |
-| 14 | Kavya Menon | kavya | emp123 | employee |
-| 15 | Saurabh Kulkarni | saurabh | emp123 | employee |
-| 16 | Ishita Banerjee | ishita | emp123 | employee |
-| 17 | Harsh Agarwal | harsh | emp123 | employee |
-| 18 | Neha Kapoor | neha | emp123 | employee |
-| 19 | Aditya Chauhan | aditya | emp123 | employee |
-| 20 | Tanvi Deshmukh | tanvi | emp123 | employee |
-| 21 | Siddharth Malhotra | siddharth | emp123 | employee |
+| id | Name | Email | Role |
+|---|---|---|---|
+| 1 | Ravi Sharma | ravi@xyztech.com | manager |
+| 2 | Priya Nair | priya@xyztech.com | employee |
+| 3 | Amit Verma | amit@xyztech.com | employee |
+| 4 | Sneha Rao | sneha@xyztech.com | employee |
+| 5 | Karan Mehta | karan@xyztech.com | employee |
+| 6 | Divya Iyer | divya@xyztech.com | employee |
+| 7 | Rohan Gupta | rohan@xyztech.com | employee |
+| 8 | Ananya Das | ananya@xyztech.com | employee |
+| 9 | Vikram Singh | vikram@xyztech.com | employee |
+| 10 | Meera Joshi | meera@xyztech.com | employee |
+| 11 | Arjun Reddy | arjun@xyztech.com | employee |
+| 12 | Pooja Patel | pooja@xyztech.com | employee |
+| 13 | Nikhil Bansal | nikhil@xyztech.com | employee |
+| 14 | Kavya Menon | kavya@xyztech.com | employee |
+| 15 | Saurabh Kulkarni | saurabh@xyztech.com | employee |
+| 16 | Ishita Banerjee | ishita@xyztech.com | employee |
+| 17 | Harsh Agarwal | harsh@xyztech.com | employee |
+| 18 | Neha Kapoor | neha@xyztech.com | employee |
+| 19 | Aditya Chauhan | aditya@xyztech.com | employee |
+| 20 | Tanvi Deshmukh | tanvi@xyztech.com | employee |
+| 21 | Siddharth Malhotra | siddharth@xyztech.com | employee |
 
 ## Functional requirements
 
 ### Login and session
 
-- A1. Login page with username and password. Wrong credentials show a clear inline error.
+- A1. Login page with email and password. Wrong credentials show a clear inline error.
 - A2. After login, send the manager to `/manager` and an employee to `/employee`.
-- A3. The session survives a refresh (stored in the browser, see `ARCHITECTURE.md`).
+- A3. The Supabase Auth session survives a refresh.
 - A4. Visiting a page that belongs to the other role, or visiting while logged out, redirects to the right place.
 - A5. Split pill header with brand pill on the left and account + settings pills (`Theme` toggle for `Light`, `Dark`, `System`, and `Log out`) on the right.
-- A6. Login page lists the demo accounts. Tapping one fills the form.
+- A6. Login page lists demo autofill chips for Ravi (manager) and Priya (employee). Tapping one fills the form.
 
 ### Manager dashboard (`/manager`)
 
@@ -85,13 +84,13 @@ Hardcoded in `src/data/users.ts`. Ids must stay fixed because the database will 
 - M5. A "Pending only" toggle that filters the list.
 - M6. Tapping a Pending employee opens the review form in a dialog. Fields: Output Quality, Attendance, Teamwork (each 1 to 5, all required, nothing preselected) and a comment (required, 10 to 500 characters, with a character counter). The submit button says "Save review".
 - M7. Tapping a Reviewed employee opens the same dialog read-only showing that review.
-- M8. One review per employee per month. Enforced in the UI and in the data layer.
+- M8. One review per employee per month. Enforced in the UI, the data layer, and the database unique constraint.
 - M9. After saving: dialog closes, the row flips to Reviewed, a toast confirms ("Review saved for Priya Nair"). No page reload.
 - M10. Entry point to the HR chat (see AI).
 
 ### Employee dashboard (`/employee`)
 
-- E1. An employee only ever sees their own reviews.
+- E1. An employee only ever sees their own reviews (enforced by query filter and Supabase RLS).
 - E2. Summary card: latest review month, overall average, the three scores.
 - E3. Timeline of all reviews, newest first: month, the three scores, average, manager comment, manager name.
 - E4. Empty state when there are no reviews yet.
@@ -106,7 +105,7 @@ Hardcoded in `src/data/users.ts`. Ids must stay fixed because the database will 
 - AI-4. HR chat for the manager
 - AI-5. Personalized growth plan on the employee dashboard
 
-For now these call local mock functions. Real API comes in Phase 10.
+All five route handlers verify a Supabase Auth Bearer token, enforce role/ownership rules, and call Google Gemini from the server.
 
 ### Loading, empty and error states
 
@@ -122,15 +121,14 @@ For now these call local mock functions. Real API comes in Phase 10.
 - No layout shift when skeletons are replaced by content.
 - Code looks hand-written by a normal developer (see `RULES.md`).
 
-## Out of scope
+## Out of scope and known limitations
 
-Real authentication, password hashing, row level security, editing or deleting reviews, email notifications, admin screens, multiple managers, exports. Mention the security items as "what I would do with more time" in the final documentation.
+- Out of scope: editing or deleting reviews, email notifications, admin screens, multiple managers, exports.
+- Known limitations: `/api/ai/*` rate limiting is per-user in-memory (resets on serverless cold starts and is per instance), and no Content-Security-Policy (CSP) header is configured because the pre-paint theme init relies on a static inline `<script>` in `<head>`.
 
-## Mock data
+## Seed data (`supabase/seed.sql`)
 
-Built in `src/data/` and loaded through the data layer in `ARCHITECTURE.md`. Review months are generated relative to today so the demo always has a pending current month. Month format is `YYYY-MM-01`.
-
-Write comments the way a real manager would: one or two specific sentences, mentioning real work habits. No generic filler.
+Demo review months in `supabase/seed.sql` are generated relative to `current_date` so the demo always has a pending current month and realistic trajectories:
 
 | Employee | Reviews | Purpose |
 |---|---|---|
