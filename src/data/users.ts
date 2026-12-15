@@ -34,9 +34,11 @@ export function getUserById(id: number): User | undefined {
   return users.find((user) => user.id === id);
 }
 
-export function findUser(username: string, password: string): User | undefined {
-  const normalized = username.trim().toLowerCase();
-  return users.find(
-    (user) => user.username.toLowerCase() === normalized && user.password === password,
-  );
+export function getUserEmail(username: string): string {
+  return `${username.toLowerCase()}@xyztech.com`;
+}
+
+export function getUserByEmail(email: string): User | undefined {
+  const normalized = email.trim().toLowerCase();
+  return users.find((user) => getUserEmail(user.username) === normalized);
 }

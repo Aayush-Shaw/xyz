@@ -4,48 +4,44 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
-  useSyncExternalStore,
 } from "react";
 import type { ReactNode } from "react";
 
-import { findUser, getUserById } from "@/data/users";
-import { clearSession, readSession, writeSession } from "@/lib/auth/session";
+import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
+
+import { getUserByEmail } from "@/data/users";
+import { getSupabaseClient } from "@/lib/supabase";
 import type { Role, User } from "@/types";
+
+export type LoginResult = {
+  user: User | null;
+  error: string | null;
+};
 
 type AuthContextValue = {
   user: User | null;
   isReady: boolean;
-  login: (username: string, password: string) => User | null;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<LoginResult>;
+  logout: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function subscribeHydration(): () => void {
-  return () => {};
-}
-
-function getClientHydrated(): boolean {
-  return true;
-}
-
-function getServerHydrated(): boolean {
-  return false;
-}
-
-function readUserFromStorage(): User | null {
-  const session = readSession();
-  if (!session) {
+function resolveAppUser(authUser: SupabaseAuthUser | null | undefined): User | null {
+  if (!authUser?.email) {
     return null;
   }
-  const found = getUserById(session.userId);
-  if (!found) {
-    clearSession();
-    return null;
+  return getUserByEmail(authUser.email) ?? null;
+}
+
+function formatAuthError(message: string): string {
+  if (message.toLowerCase().includes("invalid login credentials")) {
+    return "Incorrect email or password. Check your details or pick a demo account below.";
   }
-  return found;
+  return message || "Couldn't sign in. Try again.";
 }
 
 export function dashboardPathForRole(role: Role): string {
@@ -53,36 +49,105 @@ export function dashboardPathForRole(role: Role): string {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const isReady = useSyncExternalStore(
-    subscribeHydration,
-    getClientHydrated,
-    getServerHydrated,
-  );
-  const [userOverride, setUserOverride] = useState<User | null | undefined>(undefined);
+  const [user, setUser] = useState<User | null>(null);
+  const [isReady, setIsReady] = useState(false);
 
-  const user = useMemo(() => {
-    if (!isReady) {
-      return null;
-    }
-    if (userOverride !== undefined) {
-      return userOverride;
-    }
-    return readUserFromStorage();
-  }, [isReady, userOverride]);
+  useEffect(() => {
+    let isMounted = true;
+    let unsubscribe: (() => void) | null = null;
 
-  const login = useCallback((username: string, password: string): User | null => {
-    const found = findUser(username, password);
-    if (!found) {
-      return null;
+    async function initAuth() {
+      try {
+        const supabase = getSupabaseClient();
+
+        const {
+          data: { subscription },
+        } = supabase.auth.onAuthStateChange((_event, session) => {
+          if (!isMounted) {
+            return;
+          }
+          setUser(resolveAppUser(session?.user));
+          setIsReady(true);
+        });
+        unsubscribe = () => subscription.unsubscribe();
+
+        const { data, error } = await supabase.auth.getSession();
+        if (!isMounted) {
+          return;
+        }
+        if (error) {
+          setUser(null);
+        } else {
+          setUser(resolveAppUser(data.session?.user));
+        }
+        setIsReady(true);
+      } catch {
+        if (!isMounted) {
+          return;
+        }
+        setUser(null);
+        setIsReady(true);
+      }
     }
-    writeSession(found.id);
-    setUserOverride(found);
-    return found;
+
+    void initAuth();
+
+    return () => {
+      isMounted = false;
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
   }, []);
 
-  const logout = useCallback(() => {
-    clearSession();
-    setUserOverride(null);
+  const login = useCallback(
+    async (email: string, password: string): Promise<LoginResult> => {
+      try {
+        const supabase = getSupabaseClient();
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password,
+        });
+
+        if (error) {
+          return {
+            user: null,
+            error: formatAuthError(error.message),
+          };
+        }
+
+        const matchedUser = resolveAppUser(data.user);
+        if (!matchedUser) {
+          await supabase.auth.signOut({ scope: "local" });
+          setUser(null);
+          return {
+            user: null,
+            error: "No employee profile found for this email.",
+          };
+        }
+
+        setUser(matchedUser);
+        return { user: matchedUser, error: null };
+      } catch (err: unknown) {
+        const message =
+          err instanceof Error ? err.message : "Couldn't sign in. Try again.";
+        return { user: null, error: message };
+      }
+    },
+    [],
+  );
+
+  const logout = useCallback(async () => {
+    try {
+      const supabase = getSupabaseClient();
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        await supabase.auth.signOut({ scope: "local" });
+      }
+    } catch {
+      // Clear local user state even if network sign-out fails.
+    }
+    setUser(null);
   }, []);
 
   const value = useMemo(

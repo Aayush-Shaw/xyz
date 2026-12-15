@@ -55,6 +55,11 @@ export function getSupabaseClient(): SupabaseClient<Database> {
     );
   }
 
-  client = createClient<Database>(url, key);
+  client = createClient<Database>(url, key, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+    },
+  });
   return client;
 }

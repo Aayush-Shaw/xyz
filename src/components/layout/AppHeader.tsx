@@ -11,8 +11,8 @@ export function AppHeader() {
   const { user, logout } = useAuth();
   const router = useRouter();
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await logout();
     router.replace("/login");
   }
 
@@ -42,7 +42,11 @@ export function AppHeader() {
             </div>
           ) : null}
 
-          <SettingsMenu onLogout={handleLogout} />
+          <SettingsMenu
+            onLogout={() => {
+              void handleLogout();
+            }}
+          />
         </nav>
       </div>
     </header>
