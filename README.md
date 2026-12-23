@@ -2,6 +2,8 @@
 
 XYZ Tech is an internal monthly performance check-in application. Managers evaluate employees each month across key work dimensions and share written feedback, while employees review their score history and receive AI-assisted development guidance in one place.
 
+**Live Demo:** [xyz-by-aayushshaw.vercel.app](https://xyz-by-aayushshaw.vercel.app/)
+
 ## Key Features
 
 **Performance Management**
