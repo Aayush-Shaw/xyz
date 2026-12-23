@@ -226,7 +226,6 @@ AI features share one visual marker: the Lucide `Sparkles` icon in `brand`, and 
 - Each screen has its own skeleton file next to the real component (`EmployeeListSkeleton`, `TimelineSkeleton`, and so on). It must match the real layout's heights and widths so nothing jumps when data arrives.
 - Loaded content fades in with the `animate-fade-in` class (250ms ease-out, defined in `globals.css`). That is the one entrance animation in the app.
 - Put `aria-busy="true"` on the region while loading.
-- Every load lasts at least `MIN_LOADING_MS` (1000ms). See `ARCHITECTURE.md`.
 - Use a skeleton for page and list loading. Use a small spinner only inside buttons.
 
 ## Motion

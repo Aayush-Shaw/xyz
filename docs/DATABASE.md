@@ -29,7 +29,7 @@ The live Supabase project stores:
 | `created_at` | `createdAt` |
 | `updated_at` | not used (no editing in this version) |
 
-Snake_case to camelCase conversion lives in `toReview` inside `src/lib/data/reviews.ts`, and Postgres unique violation `23505` maps to `DuplicateReviewError`. Every query stays wrapped in `withMinDelay` (`1000ms` minimum loading time).
+Snake_case to camelCase conversion lives in `toReview` inside `src/lib/data/reviews.ts`, and Postgres unique violation `23505` maps to `DuplicateReviewError`.
 
 ## Seeding and Auth user provisioning
 

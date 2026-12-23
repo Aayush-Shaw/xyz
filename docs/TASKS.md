@@ -19,7 +19,7 @@ Done when: the installed versions were reported to the user, the app builds, and
 - [x] Tokens in `globals.css` from `DESIGN.md`, `color-scheme: dark`, base body styles (originally dark; expanded to light, dark, and system in the Design upgrade phase below)
 - [x] Keyframes: `fade-in`. Reduced motion rules.
 - [x] `src/lib/motion.ts` with the two springs
-- [x] `src/lib/months.ts`, `src/lib/scores.ts`, `src/lib/delay.ts`, `src/hooks/useLoad.ts`
+- [x] `src/lib/months.ts`, `src/lib/scores.ts`, `src/hooks/useLoad.ts`
 - [x] `src/types/index.ts`
 
 Done when: helpers compile and behave correctly for a December 2026 date, including month boundaries.
@@ -38,9 +38,10 @@ Done when: every component renders correctly at 360px, has a focus ring, and wor
 
 - [x] `src/data/users.ts` with the 21 users
 - [x] Mock data and store verified before Phase 9 (later removed when Supabase was connected)
-- [x] `errors.ts`, `reviews.ts` with the four async functions wrapped in `withMinDelay`
+- [x] `errors.ts`, `reviews.ts` with the four async functions
+- [x] Removed artificial 1-second minimum loading delay (`src/lib/delay.ts`, `withMinDelay`)
 
-Done when: each function returns the right data after at least 1 second and `createReview` rejects duplicates with `DuplicateReviewError`.
+Done when: each function returns the right data and `createReview` rejects duplicates with `DuplicateReviewError`.
 
 ## Phase 4: Auth and routing
 

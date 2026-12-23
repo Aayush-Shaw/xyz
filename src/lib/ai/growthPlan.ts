@@ -1,5 +1,4 @@
 import { postAiJson } from "@/lib/ai/fetchAi";
-import { MIN_LOADING_MS, withMinDelay } from "@/lib/delay";
 import { formatMonth } from "@/lib/months";
 import { averageScore } from "@/lib/scores";
 import type { GrowthFocusArea, GrowthPlan, Review } from "@/types";
@@ -175,12 +174,9 @@ export async function generateGrowthPlan(
     comment: review.comment,
   }));
 
-  return withMinDelay(
-    postAiJson(
-      "/api/ai/growth-plan",
-      { employeeName, stats, reviews: snippets },
-      (data) => validateGrowthPlan(data, isLimitedHistory),
-    ),
-    MIN_LOADING_MS,
+  return postAiJson(
+    "/api/ai/growth-plan",
+    { employeeName, stats, reviews: snippets },
+    (data) => validateGrowthPlan(data, isLimitedHistory),
   );
 }

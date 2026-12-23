@@ -49,8 +49,6 @@ Then start the development server:
 npm run dev
 ```
 
-Every data load in `src/lib/data/reviews.ts` intentionally waits at least `1000ms` (`withMinDelay`) so skeleton states remain visible during transitions.
-
 ## Known Limitations
 
 - **In-memory AI rate limit:** `/api/ai/*` routes enforce a per-user in-memory limit (20 requests per minute). In serverless or multi-instance deployments, this counter resets on cold starts and is not shared across instances.

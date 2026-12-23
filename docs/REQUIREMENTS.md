@@ -28,7 +28,7 @@
 | Editing | No edit and no delete. The brief does not ask for it. A second review for the same employee and month is blocked. |
 | Login | Email-based Supabase Auth (`@xyztech.com`). Session persists across page refresh. Demo autofill buttons for Ravi and Priya are shown on `/login`. |
 | AI features | All five use Google Gemini via authenticated `/api/ai/*` routes: trend summary, personal growth plan, feedback coach, score vs comment check, HR chat |
-| Loading | Skeleton screens everywhere data loads. Every review data load takes at least 1 second so the skeletons are visible. |
+| Loading | Skeleton screens everywhere data loads while network requests are in flight. |
 | Animation | Simple and aesthetic. CSS first, Motion only where CSS cannot do it. |
 | Icons | Lucide |
 | Package manager | npm |
@@ -109,7 +109,7 @@ All five route handlers verify a Supabase Auth Bearer token, enforce role/owners
 
 ### Loading, empty and error states
 
-- Every screen that loads data shows a skeleton shaped like the final content, for at least 1 second.
+- Every screen that loads data shows a skeleton shaped like the final content while loading.
 - Every list has an empty state with plain wording and, where it makes sense, a next action.
 - Every load has an error state with a "Try again" button.
 

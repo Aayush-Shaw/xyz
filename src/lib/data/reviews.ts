@@ -1,5 +1,4 @@
 import { DuplicateReviewError } from "@/lib/data/errors";
-import { withMinDelay } from "@/lib/delay";
 import { getSupabaseClient } from "@/lib/supabase";
 import type { ReviewRow } from "@/lib/supabase";
 import type { NewReview, Review, Score } from "@/types";
@@ -26,89 +25,73 @@ function toReview(row: ReviewRow): Review {
 }
 
 export async function getAllReviews(): Promise<Review[]> {
-  return withMinDelay(
-    (async () => {
-      const supabase = getSupabaseClient();
-      const { data, error } = await supabase
-        .from("reviews")
-        .select("*")
-        .order("review_month", { ascending: false })
-        .order("created_at", { ascending: false });
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from("reviews")
+    .select("*")
+    .order("review_month", { ascending: false })
+    .order("created_at", { ascending: false });
 
-      if (error) {
-        throw new Error(error.message);
-      }
+  if (error) {
+    throw new Error(error.message);
+  }
 
-      return data.map(toReview);
-    })(),
-  );
+  return data.map(toReview);
 }
 
 export async function getReviewsForEmployee(employeeId: number): Promise<Review[]> {
-  return withMinDelay(
-    (async () => {
-      const supabase = getSupabaseClient();
-      const { data, error } = await supabase
-        .from("reviews")
-        .select("*")
-        .eq("employee_id", employeeId)
-        .order("review_month", { ascending: false })
-        .order("created_at", { ascending: false });
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from("reviews")
+    .select("*")
+    .eq("employee_id", employeeId)
+    .order("review_month", { ascending: false })
+    .order("created_at", { ascending: false });
 
-      if (error) {
-        throw new Error(error.message);
-      }
+  if (error) {
+    throw new Error(error.message);
+  }
 
-      return data.map(toReview);
-    })(),
-  );
+  return data.map(toReview);
 }
 
 export async function getReviewsForMonth(month: string): Promise<Review[]> {
-  return withMinDelay(
-    (async () => {
-      const supabase = getSupabaseClient();
-      const { data, error } = await supabase
-        .from("reviews")
-        .select("*")
-        .eq("review_month", month)
-        .order("id", { ascending: true });
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from("reviews")
+    .select("*")
+    .eq("review_month", month)
+    .order("id", { ascending: true });
 
-      if (error) {
-        throw new Error(error.message);
-      }
+  if (error) {
+    throw new Error(error.message);
+  }
 
-      return data.map(toReview);
-    })(),
-  );
+  return data.map(toReview);
 }
 
 export async function createReview(input: NewReview): Promise<Review> {
-  return withMinDelay(
-    (async () => {
-      const supabase = getSupabaseClient();
-      const { data, error } = await supabase
-        .from("reviews")
-        .insert({
-          employee_id: input.employeeId,
-          manager_id: input.managerId,
-          review_month: input.reviewMonth,
-          output_quality: input.outputQuality,
-          attendance: input.attendance,
-          teamwork: input.teamwork,
-          comment: input.comment,
-        })
-        .select()
-        .single();
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from("reviews")
+    .insert({
+      employee_id: input.employeeId,
+      manager_id: input.managerId,
+      review_month: input.reviewMonth,
+      output_quality: input.outputQuality,
+      attendance: input.attendance,
+      teamwork: input.teamwork,
+      comment: input.comment,
+    })
+    .select()
+    .single();
 
-      if (error) {
-        if (error.code === "23505") {
-          throw new DuplicateReviewError();
-        }
-        throw new Error(error.message);
-      }
+  if (error) {
+    if (error.code === "23505") {
+      throw new DuplicateReviewError();
+    }
+    throw new Error(error.message);
+  }
 
-      return toReview(data);
-    })(),
-  );
+  return toReview(data);
 }

@@ -77,7 +77,6 @@ src/
       hrAssistant.ts
     supabase.ts             Supabase client singleton and Database type
     months.ts               month helpers
-    delay.ts                MIN_LOADING_MS and withMinDelay
     motion.ts               shared spring settings
     scores.ts               averageScore, scoreTone, scoreTextClasses helpers
   hooks/
@@ -168,17 +167,6 @@ createReview(input: NewReview): Promise<Review>                // throws Duplica
 ```
 
 Team metadata is static in `src/data/users.ts`, exporting `users`, `getEmployees()`, `getUserById(id)`, `getUserEmail(username)`, and `getUserByEmail(email)` with no passwords.
-
-### Minimum loading time
-
-`src/lib/delay.ts`:
-
-```ts
-export const MIN_LOADING_MS = 1000;
-export async function withMinDelay<T>(work: Promise<T>, ms = MIN_LOADING_MS): Promise<T>
-```
-
-It waits for both the real work and the timer, then returns the result. Every data function in `src/lib/data/reviews.ts` wraps its work in `withMinDelay` so skeleton loading states stay visible.
 
 ### Hooks
 
